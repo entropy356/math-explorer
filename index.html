@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta name="theme-color" content="#080e18">
+<title>数学星图 · Math Atlas</title><link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230b1522'/%3E%3Cellipse cx='20' cy='20' rx='18' ry='8' transform='rotate(-40 20 20)' stroke='%235af3d9' stroke-width='2' fill='none'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%235af3d9'/%3E%3C/svg%3E"></head>
+<body>
+<header>
+<div class="brand">
+<svg width="41" height="41" viewBox="0 0 44 44" fill="none" stroke="#66f1d6" stroke-width="1.8">
+<ellipse cx="22" cy="22" rx="20" ry="8.1" transform="rotate(-39 22 22)"/><ellipse cx="22" cy="22" rx="20" ry="8.1" transform="rotate(39 22 22)"/>
+<circle cx="22" cy="22" r="4" fill="#66f1d6" stroke="none"/><circle cx="36.2" cy="10" r="3.6" fill="#66f1d6" stroke="#080e17" stroke-width="1.6"/></svg>
+<span>数学星图</span></div>
+<nav id="nav"><button data-act="map" class="on"><i data-icon="orbit"></i>星图</button><button data-act="book"><i data-icon="book"></i>教材</button><button data-act="practice"><i data-icon="pen"></i>练习</button></nav>
+<div class="end"><button id="presence" data-act="room" aria-label="查看探索成员"></button><button class="invite" data-act="room"><i data-icon="user"></i>联机</button><div class="vsep"></div><button class="ib" data-act="help" title="使用帮助" aria-label="使用帮助"><i data-icon="help"></i></button></div>
+</header>
+<main id="stage">
+<canvas id="sky" aria-label="数学知识地图，拖动平移，滚动缩放，或通过搜索选择节点" tabindex="0"></canvas>
+<div id="hover"></div><div id="remote"><svg width="23" height="25" viewBox="0 0 22 25"><path d="M2 2L20 15L11 15.6L7 23Z" fill="currentColor" stroke="white" stroke-linejoin="round" stroke-width="1.4"/></svg><span></span></div>
+<section id="workspace">
+<div id="top">
+<div class="glass search"><i data-icon="search"></i><input id="query" placeholder="搜索节点" autocomplete="off" aria-label="搜索节点"><kbd>/</kbd><div id="results" class="glass popup" hidden></div></div>
+<div class="layerbox"><button class="glass layer" data-act="layer"><i data-icon="layers"></i><span id="layername">逻辑层</span><i data-icon="down"></i></button><div class="glass popup" id="layers" hidden></div></div></div>
+<div id="legend"></div>
+<div id="tools" class="glass bar">
+<button data-act="pointer" title="选择与移动节点 (V)" aria-label="选择与移动节点"><i data-icon="pointer"></i></button>
+<button data-act="pan" title="平移画布 (H)" aria-label="平移画布"><i data-icon="hand"></i></button>
+<button data-act="link" title="连接两个节点 (L)" aria-label="连接两个节点"><i data-icon="line"></i></button>
+<div class="vsep"></div><button data-act="create" title="创建节点 (N)"><i data-icon="plus"></i><span>新建</span></button></div>
+<div id="zoom" class="glass bar"><button data-act="minus" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button><button data-act="one" title="重置缩放" id="scale">100%</button><button data-act="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button><div class="vsep"></div><button data-act="fit" title="回到全景 (F)" aria-label="回到全景"><i data-icon="fit"></i></button></div>
+<div id="tip" hidden></div>
+</section>
+<aside id="panel" class="glass"></aside>
+</main>
+<dialog id="dialog" class="glass"></dialog>
+<div id="toast" role="status"></div>
+<script src="data.js"></script><script src="map.js"></script><script src="app.js"></script>
+</body></html>
