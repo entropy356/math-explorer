@@ -1,4 +1,5 @@
 const paths={
+ settings:'M10 2h4l.6 2.5 2 .9L19 4l2 3.5-1.9 1.8.3 2.3L22 13l-1.3 3.8-2.6-.1-1.6 1.6.1 2.5L13 22l-1.5-2.3-2.3-.4-1.8 1.9L4 19l1.2-2.5-.9-2L2 14v-4l2.5-.6.9-2L4 5l3.5-2 1.7 1.7Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
  orbit:'M19 10a7 7 0 1 1-9-5 M4 14a4.3 11.3 48 1 0 4-5 M16 5a2 2 0 1 0 .01 0',
  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  pen:'M15 5l4 4M4 16L17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 20h7',
@@ -63,6 +64,55 @@ function toast(msg){clearTimeout(timer);let e=$('#toast');e.textContent=msg;e.cl
 function modal(title,body){
  dialog.innerHTML='<div class="split"><h2>'+esc(title)+'</h2>'+ib('dismiss','关闭','close')+'</div>'+body
  if(!dialog.open)dialog.showModal()
+}
+const backgroundKey='math-atlas.background'
+let backgroundRevision=0
+async function setBackground(value,save=true){
+ const revision=++backgroundRevision
+ let image
+ if(value&&!/^#[0-9a-f]{6}$/i.test(value)){
+  if(!value.startsWith('data:image/jpeg;base64,'))return
+  image=new Image();image.src=value;await image.decode()
+ }
+ if(revision!==backgroundRevision)return
+ backdrop=value?{value,image}:null
+ request()
+ if(save)try{
+  if(value)localStorage.setItem(backgroundKey,value)
+  else localStorage.removeItem(backgroundKey)
+ }catch{toast('背景仅在本页生效，浏览器存储空间不足或不可用')}
+}
+try{setBackground(localStorage.getItem(backgroundKey),false).catch(()=>toast('背景图片读取失败'))}catch{}
+function settings(){
+ modal('设置','<section class="stack mt" id="appearance"><div class="split"><b>星图背景</b><button id="restoreSky">恢复默认星空</button></div>'+
+ '<div id="sample"></div><div class="row"><label class="secondary grow" for="skyColor"><input type="color" id="skyColor">纯色</label>'+
+ '<button class="secondary grow" id="pickSky">选择图片</button><input hidden id="skyFile" type="file" accept="image/png,image/jpeg,image/webp"></div>'+
+ '<div class="note">更改自动保存在本机。图片会居中裁切并略微调暗，方便阅读节点。</div></section>')
+ const sample=$('#sample'),color=$('#skyColor'),file=$('#skyFile')
+ function preview(){
+  if(!backdrop)sample.style.background='url("'+skyImg.toDataURL('image/jpeg',.65)+'") center / cover'
+  else if(backdrop.image)sample.style.background='linear-gradient(#040a184d,#040a184d),url("'+backdrop.image.src+'") center / cover'
+  else sample.style.background=backdrop.value
+  color.value=backdrop&&!backdrop.image?backdrop.value:'#112038'
+ }
+ preview()
+ $('#restoreSky').onclick=()=>{setBackground(null);preview()}
+ color.oninput=()=>{setBackground(color.value);preview()}
+ $('#pickSky').onclick=()=>file.click()
+ file.onchange=async()=>{
+  const source=file.files[0]
+  if(!source)return
+  file.value=''
+  const rev=++backgroundRevision
+  try{
+   const img=await createImageBitmap(source)
+   const k=Math.min(1,1920/Math.max(img.width,img.height)),s=document.createElement('canvas')
+   s.width=Math.max(1,Math.round(img.width*k));s.height=Math.max(1,Math.round(img.height*k))
+   s.getContext('2d').drawImage(img,0,0,s.width,s.height);img.close()
+   if(rev!==backgroundRevision)return
+   await setBackground(s.toDataURL('image/jpeg',.86));preview()
+  }catch{toast('图片无法读取，请选择 PNG、JPG 或 WebP 图片')}
+ }
 }
 function myKey(id){return local+'_'+id}
 const me=()=>local?'小满':'我',otherName=()=>local?'阿澈':'小满'
@@ -393,6 +443,7 @@ function action(v,b){
  case 'savedFilter':savedOnly=!savedOnly;listSearch();break
  case 'node':dialog.close();query.blur();selectNode(id);break
  case 'help':help();break
+ case 'settings':settings();break
  case 'dismiss':dialog.close();break
  case 'reset':modal('重置演示','<p class="copy">这会清除本浏览器两位演示玩家的新增节点、笔记、推导和答题记录，恢复初始地图。</p><div class="row mt">'+btn('dismiss','取消','','secondary grow')+btn('confirm','清空并重置','','secondary danger grow')+'</div>');break
  case 'confirm':

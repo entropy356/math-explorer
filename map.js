@@ -69,13 +69,20 @@ function visible(a){return a&& (a.user|| (layer===0?a.q==null:visibleApp.has(a.i
 function edges(){return (layer?applications:ties).concat(Object.values(model.extra||{}).map(e=>[e.a,e.b])).filter(([a,b])=>visible(all[a])&&visible(all[b]))}
 const getRadius=(a,sel)=>sel?11:a.r*Math.pow(scale,.4)*(mw<810?.9:1.04)
 const fontStack='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
+let backdrop=null
 function rebuild(){
  const c=bg,r=randgen(754331)
  const pts=Object.values(all).filter(visible),rels=edges(),adj=new Set(rels.filter(z=>z.includes(focusId)).flat()),coords={}
- c.drawImage(skyImg,0,0,W,H);pieces=[]
+ if(!backdrop)c.drawImage(skyImg,0,0,W,H)
+ else if(backdrop.image){
+  const img=backdrop.image,k=Math.max(W/img.width,H/img.height)
+  c.drawImage(img,(W-img.width*k)/2,(H-img.height*k)/2,img.width*k,img.height*k)
+  c.fillStyle='#040a184d';c.fillRect(0,0,W,H)
+ }else{c.fillStyle=backdrop.value;c.fillRect(0,0,W,H)}
+ pieces=[]
  for(let a of pts)coords[a.id]=mpos(a)
  // Clusters of faint reference stars around the large nodes
- for(let a of pts){
+ if(!backdrop)for(let a of pts){
   const {x,y}=coords[a.id],co=palette[a.g],s=clamp(scale,.55,1.8)
   if(x<-300||x>W+300||y<-300||y>H+300)continue
   radial(c,x,y,145*s,co,a.id===focusId?.095:.05)

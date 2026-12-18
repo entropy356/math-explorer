@@ -86,3 +86,8 @@ aside.expanded{height:80dvh}.expand{display:flex!important}#stage:has(aside.expa
  .title{margin-top:4px}
  #remote span{font-size:12px}
 }
+#sample{height:130px;border:1px solid #ffffff26;border-radius:12px}
+#restoreSky{color:var(--mint);font-size:13px}
+#appearance label{display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer}
+#skyColor{width:28px;height:28px;padding:0;border:none;background:none;cursor:pointer}
+@media(max-width:420px){nav{left:40%}#presence .ava svg+svg{display:none}}
