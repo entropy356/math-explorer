@@ -91,3 +91,49 @@ aside.expanded{height:80dvh}.expand{display:flex!important}#stage:has(aside.expa
 #appearance label{display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer}
 #skyColor{width:28px;height:28px;padding:0;border:none;background:none;cursor:pointer}
 @media(max-width:420px){nav{left:40%}#presence .ava svg+svg{display:none}}
+.maps button{padding-inline:10px}
+.compare{font-size:14px;color:#c8d6e7;margin:0 0 12px}
+.compare .row{padding:3px;border:1px solid var(--line);border-radius:10px;gap:3px;background:#0b1422}
+.compare button{width:52px;font:italic 17px Georgia,serif;border-radius:6px;padding-block:4px}
+.compare button.selected{background:#264a4e;color:var(--mint)}
+.equation{display:flex;align-items:center;justify-content:center;font:20px/1.3 'Cambria Math',Georgia,serif;padding:14px 0 6px;gap:4px;color:#edf4ff}
+.equation .int{font-size:35px;line-height:1.2}
+.ratio{display:inline-grid;font-size:17px;text-align:center;margin:0 4px;line-height:1.3}
+.ratio i:first-child{border-bottom:1px solid #dae4f7}
+#curvePlot{display:block;width:100%;height:clamp(125px,21vh,208px);margin:0 auto 5px}
+.plot .slider{gap:8px}
+.plot .slider label{min-width:69px;font-variant-numeric:tabular-nums}
+#curveCaption{margin-top:14px}
+.problem{margin:15px 0 20px;padding:15px 6px;font-size:21px}
+.answers{display:grid;gap:9px;margin:14px 0}
+.option{border:1px solid #afcded30;background:#94c0f408;justify-content:flex-start;text-align:left;gap:12px;padding:12px;white-space:normal;font-size:15px;line-height:1.55}
+.option small{display:grid;place-items:center;flex:none;border-radius:50%;width:25px;height:25px;background:#9db1ca12;color:#b9c9dc}
+.option:hover{border-color:var(--mint)}
+.option.missed{border-color:#f4ae677a;color:#ffd697}
+@media(max-height:790px){
+ #curvePlot{height:18vh}
+ .plot .slider{height:39px}
+ .compare{margin-bottom:8px}
+ .plot .equation{padding-top:10px}
+ #curveCaption{margin-top:10px;font-size:14px}
+}
+@media(max-width:830px) and (orientation:portrait),(max-width:720px){
+ aside:not(.expanded) .scroll:has(#curvePlot) .formula{display:none}
+ aside:not(.expanded) #curvePlot{height:110px}
+ aside:not(.expanded) .plot{display:grid;grid-template-columns:47% 53%;align-items:center;max-width:none}
+ aside:not(.expanded) .plot .equation{grid-column:2;grid-row:1;font-size:14px;gap:1px}
+ aside:not(.expanded) .plot .equation .int{font-size:23px}
+ aside:not(.expanded) .plot .ratio{margin:0 1px;font-size:13px}
+ aside:not(.expanded) #curvePlot{grid-row:1/3;grid-column:1}
+ aside:not(.expanded) .plot .slider{padding:0 7px 0 0;gap:0;background:none}
+ aside:not(.expanded) .slider label{font-size:14px;min-width:54px}
+ aside:not(.expanded) .plot .text{font-size:12px}
+ aside:not(.expanded) #curveCaption{margin-top:8px;font-size:14px}
+ .maps button{padding:0 6px;font-size:14px}
+}
+.ratio i{display:block}
+#relatedNodes:empty{display:none}
+@media(max-width:390px){
+ aside:not(.expanded) .plot{grid-template-columns:43% 57%}
+ aside:not(.expanded) .plot .equation{font-size:13px}
+}

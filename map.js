@@ -2,7 +2,7 @@ const canvas=$('#sky'), ctx=canvas.getContext('2d'), back=document.createElement
 const mobile=()=>matchMedia('(max-width:830px) and (orientation:portrait),(max-width:720px)').matches
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), PI=Math.PI,TAU=2*PI
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches
-let W=0,H=0,D=1,mw=0,mh=0,scale=1,px=0,py=0,tool='pointer',hover='',linkFrom='',mouse={},focusId='sum',layer=0,mode='map'
+let W=0,H=0,D=1,mw=0,mh=0,scale=1,px=0,py=0,tool='pointer',hover='',linkFrom='',mouse={},focusId=home,layer=0,mode='map'
 let prefs={rings:[true,true],scene:'shared'},all={},pieces=[],model={},local=0
 let mapDirty=true,skyImg,wx=0,wy=0,last=0,peerPoint=null,demoPoint=null,animStart=performance.now()
 function randgen(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
@@ -66,13 +66,18 @@ const mpos=a=>({x:mw/2+px+(a.x-.5)*wx*scale,y:mh/2+py+(a.y-.5)*wy*scale})
 const localpos=(x,y)=>({x:(x-px-mw/2)/(wx*scale)+.5,y:(y-py-mh/2)/(wy*scale)+.5})
 const request=()=>{mapDirty=true}
 function visible(a){return a&& (a.user|| (layer===0?a.q==null:visibleApp.has(a.id))) && (prefs.scene==='shared'||(a.m&(1<<local)))}
-function edges(){return (layer?applications:ties).concat(Object.values(model.extra||{}).map(e=>[e.a,e.b])).filter(([a,b])=>visible(all[a])&&visible(all[b]))}
+function edges(){
+ const allEdges=(layer?applications:ties).concat(Object.values(model.extra||{}).map(e=>[e.a,e.b]))
+ return allEdges.filter(([a,b])=>visible(all[a])&&visible(all[b]))
+}
 const getRadius=(a,sel)=>sel?11:a.r*Math.pow(scale,.4)*(mw<810?.9:1.04)
 const fontStack='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
 let backdrop=null
 function rebuild(){
  const c=bg,r=randgen(754331)
- const pts=Object.values(all).filter(visible),rels=edges(),adj=new Set(rels.filter(z=>z.includes(focusId)).flat()),coords={}
+ // Leave the route for this problem unmarked until the player asks or solves it.
+ const blind=calculus&&mode==='practice'&&!routeVisible
+ const pts=Object.values(all).filter(visible),rels=edges(),adj=new Set(blind?[]:rels.filter(z=>z.includes(focusId)).flat()),coords={}
  if(!backdrop)c.drawImage(skyImg,0,0,W,H)
  else if(backdrop.image){
   const img=backdrop.image,k=Math.max(W/img.width,H/img.height)
@@ -100,13 +105,15 @@ function rebuild(){
  }
  for(let k=0;k<rels.length;k++){
   let [ida,idb]=rels[k],a=coords[ida],b=coords[idb]
-  if(!a||!b)continue
+  if(!a||!b||(blind&&rels[k].includes(focusId)))continue
   const hi=focusId===ida||focusId===idb,active=hi||hover===ida||hover===idb
   const ca=palette[all[ida].g],cb=palette[all[idb].g]
   let dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)
   let bend=(k%2?-1:1)*(.1+.115*(k%5)/4)
   if([ida,idb].includes('ind')&&hi)bend=.36
   if(ida==='seq'&&idb==='rec')bend=-.38
+  if(ida==='power'&&idb==='log')bend=.43
+  if(ida==='deriv'&&idb==='chain')bend=-.24
   if(ida==='square'&&idb==='pyth')bend=-.32
   let p={x:(a.x+b.x)/2-dy*bend,y:(a.y+b.y)/2+dx*bend}
   let g=c.createLinearGradient(a.x,a.y,b.x,b.y)
@@ -147,7 +154,7 @@ function rebuild(){
   c.shadowColor=co;c.shadowBlur=sel?15:7;dot(c,0,0,rr,body);c.shadowBlur=0
   c.restore()
   if((scale<.68||mw<570&&scale<.87)&&!sel&&!hot&&!big&&a.r<6)continue
-  let label=a.id==='sum'?'奇数求和':a.title
+  let label=a.id==='sum'?'奇数求和':calculus&&a.q!=null?'例 '+(a.q+1):a.title
   if([...label].length>10)label=[...label].slice(0,9).join('')+'…'
   const size=sel?18:hot?16:clamp((mw<820?13:14)+(a.r>=6?1:0)+(scale-1)*2,12,18)
   let font=(sel||hot?'700 ':big?'500 ':'400 ')+size+'px '+fontStack
@@ -196,7 +203,7 @@ function setZoom(f,x=mw*.5,y=mh*.5){
  py=(py+mh*.5-y)*factor+y-mh*.5
  scale=val;$('#scale').textContent=Math.round(val*100)+'%';request()
 }
-function fit(){px=py=0;setZoom(1);if(mobile()){scale=.72;setZoom(.72);center(focusId||'sum')}}
+function fit(){px=py=0;setZoom(1);if(mobile()){scale=.72;setZoom(.72);center(focusId||home)}}
 function center(id){
  let a=all[id];if(!a)return
  px=(.5-a.x)*wx*scale;py=(.5-a.y)*wy*scale;request()
@@ -267,4 +274,3 @@ canvas.onpointerup=e=>{
  else if(tool==='pointer'&&!mobile()&&mode==='map')closePanel()
 }
 canvas.ondblclick=e=>{let p=pos(e);if(!hit(p.x,p.y)&&tool==='pointer')createDialog(localpos(p.x,p.y))}
-

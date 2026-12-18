@@ -31,8 +31,8 @@ const math=s=>esc(s).replace(/\bn\b/g,'<i>n</i>')
 const btn=(act,label,icon='',cls='secondary',a='')=>'<button data-act="'+act+'" class="'+cls+'" '+a+'>'+(icon?ico(icon):'')+label+'</button>'
 const ib=(act,label,icon,cls='')=>btn(act,'',icon,'ib '+cls,'aria-label="'+label+'" title="'+label+'"')
 const dialog=$('#dialog'),panel=$('#panel'),query=$('#query')
-let tab='about',n=5,play=null,chapter=2,qno=0,savedOnly=false,demo=false,nowPeer=false,peerTime=0,latestSent=0,lastMove=0,questionResult=null,pendingPosition=null,hintOpen=false,bookAnswer=false,showBookList=false,human=0,timer,simTimers=[],busy=false
-const key='skyMath.v3:',channel=typeof BroadcastChannel==='function'?new BroadcastChannel('atlas-v3'):null
+let tab='about',n=5,play=null,chapter=topic.chapter,qno=0,savedOnly=false,demo=false,nowPeer=false,peerTime=0,latestSent=0,lastMove=0,questionResult=null,pendingPosition=null,hintOpen=false,bookAnswer=false,showBookList=false,human=0,timer,simTimers=[],busy=false
+const key=calculus?'skyMath.integrals.v1:':'skyMath.v3:',channel=typeof BroadcastChannel==='function'?new BroadcastChannel(calculus?'atlas-integrals-v1':'atlas-v3'):null
 const empty=()=>({extra:{},pos:{},draft:{},added:{},mask:{},note:{},mark:{},solved:{},attempts:{},friend:{}})
 local=location.hash==='#xiaoman'?1:0
 function read(){
@@ -58,7 +58,7 @@ function write(section,id,value){
  model[section][id]=value
  try{localStorage.setItem(key+section+'/'+id,JSON.stringify(value))}catch{toast('本页暂存，浏览器未允许本地持久保存')}
  if(['mask','added','pos'].includes(section))sync()
- if(section==='extra')request()
+ if(section==='extra'){request();refreshRelated()}
 }
 function toast(msg){clearTimeout(timer);let e=$('#toast');e.textContent=msg;e.classList.add('show');timer=setTimeout(()=>e.classList.remove('show'),2600)}
 function modal(title,body){
@@ -84,7 +84,10 @@ async function setBackground(value,save=true){
 }
 try{setBackground(localStorage.getItem(backgroundKey),false).catch(()=>toast('背景图片读取失败'))}catch{}
 function settings(){
- modal('设置','<section class="stack mt" id="appearance"><div class="split"><b>星图背景</b><button id="restoreSky">恢复默认星空</button></div>'+
+ modal('设置','<div class="label">演示地图</div><div class="row maps">'+
+  btn('topic','不定积分',calculus?'check':'','grow '+(calculus?'primary':'secondary'),'data-id="calculus"')+
+  btn('topic','奇数与正方形',calculus?'':'check','grow '+(!calculus?'primary':'secondary'),'data-id="odd"')+
+  '</div><p class="note" style="margin-top:8px">两张地图分开存档，共用背景。</p><div class="sep"></div><section class="stack mt" id="appearance"><div class="split"><b>星图背景</b><button id="restoreSky">恢复默认星空</button></div>'+
  '<div id="sample"></div><div class="row"><label class="secondary grow" for="skyColor"><input type="color" id="skyColor">纯色</label>'+
  '<button class="secondary grow" id="pickSky">选择图片</button><input hidden id="skyFile" type="file" accept="image/png,image/jpeg,image/webp"></div>'+
  '<div class="note">更改自动保存在本机。图片会居中裁切并略微调暗，方便阅读节点。</div></section>')
@@ -150,19 +153,20 @@ window.addEventListener('storage',e=>{
  if(!Object.hasOwn(model,section)||e.newValue===null)return
  let val=JSON.parse(e.newValue);model[section][id]=val
  if(section==='draft'||section==='friend'){refreshFriend();return}
- if(section==='extra'&&val&&all[val.a]&&all[val.b]){toast('地图上新增了一条连接')}
+ if(section==='extra'&&val&&visible(all[val.a])&&visible(all[val.b])){toast('地图上新增了一条连接')}
  if(section==='added'&&val?.private&&val.owner!==local)return
- if(section==='added'&&val)toast('共享地图新增了「'+val.title+'」')
+ if(section==='added'&&val&&prefs.scene==='shared')toast('共享地图新增了「'+val.title+'」')
  sync()
+ if(section==='extra'||section==='mask')refreshRelated()
  if(section==='mask'&&focusId===id&&mode==='map'&&tab==='about'&&document.activeElement?.tagName!=='TEXTAREA')render()
 })
 window.addEventListener('pagehide',()=>send({bye:true}))
 setInterval(()=>{send({beat:true});heart()},1000)
 function moveFriend(time){
- let el=$('#remote'),a=all.diff
+ let el=$('#remote'),a=all[anchor]
  if(!a||prefs.scene==='personal'||(mobile()&&!demo&&!peerPoint)){el.hidden=true;return}
  let point=demoPoint||(nowPeer?peerPoint:null)
- if(!point&&(nowPeer||layer===1)){el.hidden=true;return}
+ if(!point&&(nowPeer||layer===1||calculus)){el.hidden=true;return}
  let p=mpos(point||a),t=reduceMotion?0:(time-animStart)/1000
  if(!point){p.x+=19+Math.sin(t*.56)*12;p.y-=40+Math.sin(t*.76)*7}
  el.hidden=p.x<0||p.x>mw-45||p.y<45||p.y>mh-60
@@ -191,7 +195,7 @@ function connect(a,b){
 }
 function createDialog(point){
  pendingPosition=point
- modal('新建节点','<form id="createForm" class="stack"><label><span class="label">名称</span><input class="field" name="title" required maxlength="42" placeholder="例如，相邻平方数之差" autofocus></label><div class="row"><label class="grow"><span class="label">类型</span><select name="type" class="field"><option>命题</option><option>问题</option><option>定义</option><option>方法</option><option>公设</option></select></label><label class="grow"><span class="label">分支</span><select class="field" name="g">'+['数与运算','几何','数列','代数','综合'].map((v,i)=>'<option value="'+i+'" '+(i===all[focusId]?.g?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><label><span class="label">公式或描述</span><textarea class="field" name="eq" maxlength="560" placeholder="n² − (n − 1)² = 2n − 1"></textarea></label>'+(focusId?'<label class="row"><input type="checkbox" name="attach" checked>关联「'+esc(all[focusId].title)+'」</label>':'')+'<button class="primary">添加到'+(prefs.scene==='shared'?'共享':'个人')+'地图</button></form>')
+ modal('新建节点','<form id="createForm" class="stack"><label><span class="label">名称</span><input class="field" name="title" required maxlength="42" placeholder="例如，相邻平方数之差" autofocus></label><div class="row"><label class="grow"><span class="label">类型</span><select name="type" class="field"><option>命题</option><option>问题</option><option>定义</option><option>方法</option><option>公设</option></select></label><label class="grow"><span class="label">分支</span><select class="field" name="g">'+topic.groups.map((v,i)=>'<option value="'+i+'" '+(i===all[focusId]?.g?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><label><span class="label">公式或描述</span><textarea class="field" name="eq" maxlength="560" placeholder="n² − (n − 1)² = 2n − 1"></textarea></label>'+(focusId?'<label class="row"><input type="checkbox" name="attach" checked>关联「'+esc(all[focusId].title)+'」</label>':'')+'<button class="primary">添加到'+(prefs.scene==='shared'?'共享':'个人')+'地图</button></form>')
  $('#createForm').onsubmit=e=>{
   e.preventDefault();let f=new FormData(e.currentTarget),title=f.get('title').trim()
   if(!title)return
@@ -207,7 +211,7 @@ function bestSpot(){
  for(let t=0;t<48;t++){
   let x=base.x+Math.cos(t*2.4)*(110+t*3),y=base.y+Math.sin(t*2.4)*(100+t*2)
   if(x<50||x>mw-60||y<76||y>mh-80)continue
-  let d=Math.min(...Object.values(all).filter(visible).map(a=>{let b=mpos(a);return Math.hypot(b.x-x,b.y-y)}))
+  let d=Math.min(...Object.values(all).filter(a=>prefs.scene==="shared"||hasN(a)).map(a=>{let b=mpos(a);return Math.hypot(b.x-x,b.y-y)}))
   if(d>score){score=d;p={x,y}}
  }
  return localpos(p.x,p.y)
@@ -237,18 +241,25 @@ function animation(){
  function next(){n++;diagram();if(n===9)stopPlay()}
  next();if(n<9)play=setInterval(next,1100)
 }
+function refreshRelated(){
+ const list=$('#relatedNodes')
+ if(list&&focusId)list.outerHTML=related(focusId)
+ if($('#draft'))refs()
+}
 function related(id){
  let ids=edges().filter(e=>e.includes(id)).map(e=>e.find(x=>x!==id))
- return ids.length?'<div class="label mt">相连节点</div><div class="related">'+[...new Set(ids)].map(k=>tag(k)).join('')+'</div>':''
+ const body=ids.length?'<div class="label mt">相连节点</div><div class="related">'+[...new Set(ids)].map(k=>tag(k)).join('')+'</div>':''
+ return '<div id="relatedNodes">'+body+'</div>'
 }
 function tag(id){let a=all[id];return btn('node','<i class="dot" style="--c:'+palette[a.g]+'"></i>'+esc(a.title),'','tag','data-id="'+id+'"')}
 function plain(a){
  let id=a.id
+ if(id==='integral')return curveView()
  if(id==='sum')return '<div class="graphic"><svg id="diagram" role="img" aria-label="每一层用下一个奇数个方块补成更大的正方形" viewBox="0 0 318 224"></svg><div id="eq" class="eq"></div><div class="slider"><button data-act="play" id="play" title="播放或暂停图解" aria-label="播放或暂停">'+ico('play',16)+'</button><input type="range" min="1" max="9" id="nSlider" aria-label="正方形的边长" value="'+n+'"><label for="nSlider">n = <b id="nVal">'+n+'</b></label></div></div><p class="copy" id="caption"></p>'
  let d=a.desc?'<p class="copy">'+esc(a.desc)+'</p>':''
- if(a.q!=null)d+='<div class="mt">'+tag(questions[a.q][0])+'</div>'
+ if(a.q!=null&&!calculus)d+='<div class="mt">'+tag(questions[a.q][0])+'</div>'
  if(a.user)d+='<p class="note mt">由'+(a.owner===local?'我':otherName())+'创建 · '+(a.private?'个人节点':'共享节点')+'</p>'
- return d+related(id)+'<div class="sep"></div><label class="label" for="note">我的笔记</label><textarea id="note" class="field" placeholder="记下一个发现或疑问…" maxlength="3000">'+esc(model.note[myKey(id)])+'</textarea>'
+ return d+(a.q!=null&&calculus?'':related(id))+'<div class="sep"></div><label class="label" for="note">我的笔记</label><textarea id="note" class="field" placeholder="记下一个发现或疑问…" maxlength="3000">'+esc(model.note[myKey(id)])+'</textarea>'
 }
 function humanCard(a){
  const s=proofs[a.id]
@@ -274,26 +285,27 @@ function refs(){
 }
 function refreshFriend(){
  let el=$('#friendStep');if(!el||!focusId)return
- let val=model.draft[(1-local)+'_'+focusId]||(!nowPeer&&focusId==='sum'&&model.friend.lemma?'令 k = 1, …, n，把 k² − (k − 1)² = 2k − 1 逐项相加。':'')
- el.innerHTML='<div class="split"><span class="label" style="color:'+playerColor[1-local]+'">'+esc(otherName())+' 的推导'+(nowPeer?'':' · 演示')+'</span></div>'+
+ const peerDraft=model.draft[(1-local)+'_'+focusId]
+ let val=peerDraft||(!nowPeer&&focusId===home&&model.friend.lemma?topic.remark:'')
+ el.innerHTML='<div class="split"><span class="label" style="color:'+playerColor[1-local]+'">'+esc(otherName())+' 的推导'+(nowPeer?'':peerDraft?' · 已保存':' · 演示')+'</span></div>'+
  (val?'<p class="copy">'+esc(val)+'</p>':'<p class="note">'+(nowPeer?'对方的推导会实时显示在这里。':'在另一个窗口打开地图，一起写下思路。')+'</p>')+
- (focusId==='sum'&&!nowPeer&&!model.friend.lemma?btn('demo',demo?'正在添加引理…':'请'+otherName()+'补充引理','play','text mt',demo?'disabled':''):!nowPeer&&!val?btn('room','打开联机面板','group','text mt'):'')+
- (all.lemma&&focusId==='sum'&&visible(all.lemma)?'<div class="mt">'+tag('lemma')+'</div>':'')
+ (focusId===home&&!nowPeer&&!model.friend.lemma?btn('demo',demo?'正在添加引理…':'请'+otherName()+'补充引理','play','text mt',demo?'disabled':''):!nowPeer&&!val?btn('room','打开联机面板','group','text mt'):'')+
+ (all.lemma&&focusId===home&&visible(all.lemma)?'<div class="mt">'+tag('lemma')+'</div>':'')
 }
 function demoLemma(){
  if(nowPeer){toast('好友已在线，可以直接一起推导');return}
- stopDemo();dialog.close();prefs.scene='shared';membership();layer=0;tab='proof';mode='map';focusId='sum';human=0;showPanel();render()
- if(model.friend.lemma){reveal('sum');toast('好友已经添加过引理');return}
- demo=true;refreshFriend();fit();let a=all.diff,b=all.sum
- let spot={x:(a.x+b.x)/2+.024,y:(a.y+b.y)/2-.118}
+ stopDemo();dialog.close();prefs.scene='shared';membership();layer=0;tab='proof';mode='map';focusId=home;human=0;showPanel();render()
+ if(model.friend.lemma){reveal(home);toast('好友已经添加过引理');return}
+ demo=true;refreshFriend();fit();let a=all[anchor],b=all[home]
+ let spot=calculus?{x:.59,y:.294}:{x:(a.x+b.x)/2+.024,y:(a.y+b.y)/2-.118}
  demoPoint={x:a.x,y:a.y-.04}
  const run=(d,fn)=>simTimers.push(setTimeout(fn,d))
  for(let k=1;k<=30;k++)run(k*29,()=>demoPoint={x:a.x+(spot.x-a.x)*(k/30),y:a.y+(spot.y-a.y)*k/30-.045})
  run(940,()=>{
-  write('added','lemma',{id:'lemma',...spot,g:3,r:6,m:1<<(1-local),type:'命题',title:'相邻平方数之差',eq:'k² − (k − 1)² = 2k − 1',desc:'将平方差公式中的两个数取为 k 与 k − 1，便得到第 k 个正奇数。',user:true,owner:1-local})
-  write('extra','diff_lemma',{a:'diff',b:'lemma'});toast(otherName()+' 添加了「相邻平方数之差」')
+  write('added','lemma',{id:'lemma',...spot,g:3,r:6,m:1<<(1-local),type:'命题',...topic.lemma,user:true,owner:1-local})
+  write('extra',anchor+'_lemma',{a:anchor,b:'lemma'});toast(otherName()+' 添加了「'+topic.lemma.title+'」')
  })
- run(1840,()=>{write('extra','lemma_sum',{a:'lemma',b:'sum'});write('friend','lemma',true);demo=false;refreshFriend();if($('#friendStep'))$('#friendStep').scrollIntoView({behavior:'smooth',block:'nearest'})})
+ run(1840,()=>{write('extra','lemma_'+home,{a:'lemma',b:home});write('friend','lemma',true);demo=false;refreshFriend();if($('#friendStep'))$('#friendStep').scrollIntoView({behavior:'smooth',block:'nearest'})})
  run(4200,()=>demoPoint=null)
 }
 function exercises(a){
@@ -310,23 +322,25 @@ function chip(t,c='var(--mint)'){return '<span class="chip" style="--c:'+c+'">'+
 function mapPanel(a){
  const id=a.id,k=myKey(id)
  const status=hasN(a)?(model.solved[k]?'个人已认可':a.type==='命题'?'待证明':a.q!=null?(model.attempts[myKey(a.q)]?.ok?'已答对':'待作答'):'已解锁'):'好友已解锁'
- const labels=[id==='sum'?'图解':'概览',a.type==='问题'?'解答':'推导','练习']
+ const labels=[id===home?'图解':'概览',a.type==='问题'?'解答':'推导','练习']
  const tabs='<div class="tabs">'+['about','proof','tasks'].map((v,i)=>btn(v,labels[i],'',tab===v?'on':'')).join('')+'</div>'
  const title='<h1 class="title">'+math(a.title)+'</h1>'+(a.eq?'<div class="formula">'+math(a.eq)+'</div>':'')
  let action=btn('proof',model.solved[k]?'查看我的证明':a.type==='定义'||a.type==='方法'?'写下推导':'写下证明','feather','primary')
  if(a.q!=null)action=btn('question','开始练习','pen','primary','data-i="'+a.q+'"')
+ if(calculus&&id===home&&tab==='about')action=btn('question','试试这道题','pen','primary','data-i="'+curveIndex+'"')
  if(tab==='proof')action=btn('complete',model.solved[k]?'取消个人认可':'标记为个人认可','check','primary')
  if(tab==='tasks')action=btn('practice','进入练习册','pen','primary')
- if(!hasN(a)&&tab==='about')action=btn('unlock','加入我的地图','plusring','primary')
+ if(!hasN(a)&&tab==='about'&&(a.q==null||!calculus))action=btn('unlock','加入我的地图','plusring','primary')
  return panelHead(chip(a.type,palette[a.g])+'<span>'+status+'</span>',true)+sect(title+tabs+(tab==='about'?plain(a):tab==='proof'?proof(a):exercises(a)),action)
 }
 function bookPanel(){
  let [id,title,para,q,ans,quiz]=book[chapter],a=all[id]
- if(showBookList)return panelHead(chip('教材')+'数列与图形')+sect('<h1 class="title">奇数与正方形</h1><div class="note">章节目录 · 共 5 节</div><div class="mt">'+book.map((b,i)=>'<button class="qitem '+(i===chapter?'on':'')+'" data-act="chapter" data-i="'+i+'">'+(i+1)+'　'+b[1]+'</button>').join('')+'</div>',btn('toc','继续阅读','book','primary'))
- return panelHead(chip('教材')+'奇数与正方形')+sect('<div class="split mt"><span class="note">第 '+(chapter+1)+' / 5 节</span>'+btn('toc','目录','layers','text')+'</div><h1 class="title">'+title+'</h1><div class="formula">'+math(a.eq)+'</div><p class="copy">'+para+'</p><div class="mt">'+tag(id)+'</div><div class="mt box"><div class="label">想一想</div><p class="copy">'+q+'</p>'+btn('bookAnswer',bookAnswer?'收起思路':'展开思路','bulb','text mt')+(bookAnswer?'<p class="copy mt">'+ans+'</p>':'')+'</div>'+btn('question','随堂练习','pen','text mt','data-i="'+quiz+'"'),
+ if(showBookList)return panelHead(chip('教材') +topic.subject)+sect('<h1 class="title">'+topic.bookTitle+'</h1><div class="note">章节目录 · 共 5 节</div><div class="mt">'+book.map((b,i)=>'<button class="qitem '+(i===chapter?'on':'')+'" data-act="chapter" data-i="'+i+'">'+(i+1)+'　'+b[1]+'</button>').join('')+'</div>',btn('toc','继续阅读','book','primary'))
+ return panelHead(chip('教材')+topic.bookTitle)+sect('<div class="split mt"><span class="note">第 '+(chapter+1)+' / 5 节</span>'+btn('toc','目录','layers','text')+'</div><h1 class="title">'+title+'</h1><div class="formula">'+math(a.eq)+'</div><p class="copy">'+para+'</p><div class="mt">'+tag(id)+'</div><div class="mt box"><div class="label">想一想</div><p class="copy">'+q+'</p>'+btn('bookAnswer',bookAnswer?'收起思路':'展开思路','bulb','text mt')+(bookAnswer?'<p class="copy mt">'+ans+'</p>':'')+'</div>'+btn('question','随堂练习','pen','text mt','data-i="'+quiz+'"'),
  btn('prevBook','上一节','','secondary',chapter===0?'disabled':'')+(chapter<4?btn('nextBook','下一节','','primary'):btn('practice','章节练习','pen','primary')))
 }
 function practicePanel(){
+ if(calculus)return drillPanel()
  const [id,desc,eq,hint,,solution]=questions[qno]
  const right=questions.filter((v,i)=>model.attempts[myKey(i)]?.ok).length
  let body='<div class="split mt"><span class="note">第 '+(qno+1)+' / 8 题</span>'+btn('pickQ','选题','layers','text')+'</div><h1 class="title">'+nodes['q'+qno].title+'</h1><p class="copy">'+desc+'</p><div class="box formula mt">'+eq+'</div>'+
@@ -347,6 +361,7 @@ function render(){
  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.act===mode))
  if(!all[focusId]){panel.innerHTML='';return}
  panel.innerHTML=mode==='map'?mapPanel(all[focusId]):mode==='book'?bookPanel():practicePanel()
+ if($('#curveC'))bindCurve()
  const slider=$('#nSlider')
  if(slider){diagram();slider.oninput=()=>{stopPlay();n=+slider.value;diagram()}}
  if($('#note'))$('#note').oninput=e=>write('note',myKey(focusId),e.target.value)
@@ -379,14 +394,14 @@ function openBook(i=chapter){
  showPanel();render();reveal(focusId)
 }
 function practice(i=qno){
- mode='practice';qno=clamp(i,0,7);hintOpen=false;questionResult=null;layer=1;focusId='q'+qno
+ resetDrill();mode='practice';qno=clamp(i,0,questions.length-1);hintOpen=false;questionResult=null;layer=1;focusId='q'+qno
  if(!hasN(all[focusId])&&prefs.scene==='personal')unlock(focusId)
  showPanel();render();reveal(focusId)
 }
 function popLayer(){
  let el=$('#layers'),open=el.hidden;hidePopups()
  if(!open)return
- el.innerHTML=[['逻辑层','查看定义与推导关系'],['应用层','从问题寻找方法']].map(([title,sub],i)=>btn('layerSet','<span>'+title+'<small>'+sub+'</small></span>'+(layer===i?ico('check',15):''),i?'apply':'logic',layer===i?'on':'','data-i="'+i+'"')).join('')+'<div class="sep" style="margin:6px"></div><div class="related" style="padding:6px 9px 10px;gap:9px 15px">'+['数与运算','几何','数列','代数','问题'].map((t,i)=>'<span class="note"><i class="dot" style="--c:'+palette[i]+';margin-right:7px"></i>'+t+'</span>').join('')+'</div>';el.hidden=false
+ el.innerHTML=[['逻辑层','查看定义与推导关系'],['应用层','从问题寻找方法']].map(([title,sub],i)=>btn('layerSet','<span>'+title+'<small>'+sub+'</small></span>'+(layer===i?ico('check',15):''),i?'apply':'logic',layer===i?'on':'','data-i="'+i+'"')).join('')+'<div class="sep" style="margin:6px"></div><div class="related" style="padding:6px 9px 10px;gap:9px 15px">'+topic.groups.map((t,i)=>'<span class="note"><i class="dot" style="--c:'+palette[i]+';margin-right:7px"></i>'+t+'</span>').join('')+'</div>';el.hidden=false
 }
 function listSearch(){
  $('#layers').hidden=true
@@ -411,7 +426,9 @@ function chooseProofTab(v){
 function action(v,b){
  const i=+(b?.dataset.i||0),id=b?.dataset.id
  switch(v){
- case 'map':layer=0;selectNode(all[focusId]?.q==null&&focusId?focusId:'sum');break
+ case 'map':
+  if(calculus&&mode==='practice'){selectNode(focusId);break}
+  layer=0;selectNode(all[focusId]?.q==null&&focusId?focusId:home);break
  case 'book':openBook();break
  case 'practice':practice();break
  case 'question':dialog.close();practice(i);break
@@ -423,13 +440,17 @@ function action(v,b){
  case 'prevQ':practice(qno-1);break
  case 'nextQ':practice((qno+1)%questions.length);break
  case 'pickQ':modal('本章练习',listQs(questions.map((_,j)=>j)));break
+ case 'curve':curveIndex=i;scrollKeep(render);break
+ case 'pickStep':pickStep(i);break
+ case 'revealRoute':routeVisible=true;scrollKeep(render);break
+ case 'retry':practice(qno);break
  case 'hint':scrollKeep(()=>{hintOpen=!hintOpen;render()});break
- case 'solution':modal('参考解答','<div class="formula">'+questions[qno][1]+'</div><p class="copy">'+questions[qno][5]+'</p>'+btn('dismiss','返回作答','','primary mt wide'));break
+ case 'solution':modal('参考解答','<div class="formula">'+(calculus?questions[qno][2]:questions[qno][1])+'</div><p class="copy">'+questions[qno][5]+'</p>'+btn('dismiss','返回作答','','primary mt wide'));break
  case 'pointer':case 'pan':case 'link':changeTool(v);break
  case 'layer':popLayer();break
  case 'layerSet':
   layer=i;changeTool('pointer')
-  if(!visible(all[focusId])||mode!=='map')selectNode('sum')
+  if(!visible(all[focusId])||mode!=='map')selectNode(home)
   else render()
   fit();break
  case 'ring':prefs.rings[i]=!prefs.rings[i];membership();request();break
@@ -437,15 +458,23 @@ function action(v,b){
  case 'window':window.open(location.pathname+location.search+(local?'#ache':'#xiaoman'),'_blank','noopener');dialog.close();break
  case 'personal':
   stopDemo();send({bye:true});prefs.scene=prefs.scene==='personal'?'shared':'personal';peerTime=0;heart();dialog.close();membership();changeTool('pointer')
-  layer=0;selectNode('sum');fit();send({hello:true});break
+  layer=0;selectNode(home);fit();send({hello:true});break
  case 'demo':demoLemma();break
  case 'favorite':savedMark();break
  case 'savedFilter':savedOnly=!savedOnly;listSearch();break
  case 'node':dialog.close();query.blur();selectNode(id);break
  case 'help':help();break
  case 'settings':settings();break
+ case 'topic':{
+  const url=new URL(location.href)
+  if(id==='odd')url.searchParams.set('map','odd')
+  else url.searchParams.delete('map')
+  if(url.href===location.href)dialog.close()
+  else location.assign(url)
+  break
+ }
  case 'dismiss':dialog.close();break
- case 'reset':modal('重置演示','<p class="copy">这会清除本浏览器两位演示玩家的新增节点、笔记、推导和答题记录，恢复初始地图。</p><div class="row mt">'+btn('dismiss','取消','','secondary grow')+btn('confirm','清空并重置','','secondary danger grow')+'</div>');break
+ case 'reset':modal('重置演示','<p class="copy">这会清除本浏览器当前地图中两位演示玩家的新增节点、笔记、推导和答题记录，恢复初始地图。</p><div class="row mt">'+btn('dismiss','取消','','secondary grow')+btn('confirm','清空并重置','','secondary danger grow')+'</div>');break
  case 'confirm':
   try{Object.keys(localStorage).filter(k=>k.startsWith(key)).forEach(k=>localStorage.removeItem(k));localStorage.setItem(key+'reset',String(Date.now()))}catch{}
   location.reload();break
@@ -505,4 +534,3 @@ window.addEventListener('resize',resize)
 read();membership();changeTool('pointer');render();resize()
 if(mobile())fit()
 send({hello:true});requestAnimationFrame(draw)
-

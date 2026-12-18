@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const palette=['#55e7cd','#b59aff','#70b7ff','#ffc168','#fa88a6']
 const playerColor=['#64efda','#ff986d'],names=['我','小满']
+function oddTopic(){
 const nodes={}, questions=[
 ['sum','前 8 个正奇数的和是多少？','1 + 3 + ⋯ + 15 = ?','把每一个奇数看成正方形新铺的一圈。',64,'前 n 个正奇数之和是 n²。因此 8² = 64。'],
 ['diff','正方形的边长从 12 变为 13，面积增加了多少？','13² − 12² = ?','试试把两个平方的差拆成两个因数。',25,'(13 − 12)(13 + 12) = 25。新增的一圈也恰好是第 13 个正奇数。'],
@@ -61,3 +62,13 @@ questions.forEach(([base,desc,eq],i)=>{
 const applications='q0-sum q0-area q0-odd q1-area q1-diff q2-arith q2-seq q3-series q3-arith q3-sum q4-pyth q4-area q5-sum q5-diff q6-odd q7-tri q7-series q0-q5'.split(' ').map(s=>s.split('-'))
 const visibleApp=new Set(applications.flat().concat(['sum','sq','tile','cancel','ind','even']))
 
+return {nodes,questions,book,proofs,ties,applications,visibleApp,
+ home:'sum',anchor:'diff',chapter:2,bookTitle:'奇数与正方形',subject:'数列与图形',
+ groups:['数与运算','几何','数列','代数','问题'],
+ lemma:{title:'相邻平方数之差',eq:'k² − (k − 1)² = 2k − 1',desc:'将平方差公式中的两个数取为 k 与 k − 1，便得到第 k 个正奇数。'},
+ remark:'令 k = 1, …, n，把 k² − (k − 1)² = 2k − 1 逐项相加。'}
+}
+const calculus=new URLSearchParams(location.search).get('map')!=='odd'
+const topic=calculus?calculusTopic():oddTopic()
+const {nodes,questions,book,proofs,ties,applications,visibleApp,home,anchor}=topic
+document.title=topic.bookTitle+' · 数学星图'
