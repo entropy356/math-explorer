@@ -1,0 +1,57 @@
+#packList { margin:8px 0 }
+#packList>div { display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line) }
+#packList a,#packList button:not(.packPick){font-size:13px;color:var(--mint);text-decoration:none;flex-shrink:0}
+#packList .packPick { flex:1; justify-content:start; white-space:normal; overflow-wrap:anywhere; min-height:44px; text-align:left; padding:5px }
+#packList .packPick[aria-pressed=true]{font-weight:bold;color:var(--mint)}
+.packSample {display:grid;place-items:center;width:42px;height:30px;border-radius:3px;flex-shrink:0;border:1px solid var(--line)}
+.packSample i {width:8px;height:8px;border-radius:50%}
+#packStatus {overflow-wrap:anywhere}
+
+:root.paper {
+ color-scheme:light;
+ --bg:var(--paper);
+ --line:color-mix(in srgb,var(--txt) 24%,var(--paper));
+ --dim:color-mix(in srgb,var(--txt) 76%,var(--paper));
+ --wash:color-mix(in srgb,var(--txt) 6%,var(--paper));
+ --friend:var(--dim);
+ --gold:var(--mint);
+}
+:root.darkpaper {color-scheme:dark}
+.bookface body {font-family:Georgia,"Songti SC",SimSun,"Noto Serif CJK SC",serif}
+.paper :is(header,aside.glass,dialog.glass,.glass,.popup,.field,option,.graphic,.compare .row,#legend,#hover,#tip,#toast) {
+ background:var(--paper);color:var(--txt);border-color:var(--line);border-radius:2px;
+ backdrop-filter:none;box-shadow:none
+}
+.paper .brand svg,.paper #remote {filter:none}
+.paper .brand svg{stroke:var(--mint)}
+.paper .brand circle{fill:var(--mint)}
+.paper .brand circle:last-child{stroke:var(--paper)}
+.paper .ava svg {border-color:var(--paper)}
+.paper :is(nav button,.legendrow,#presence,.copy,.tag,.compare,.math,.equation,.formula,.eq,.label,.option small,.ib,.secondary,.search,.search input,.layer,.qitem,.tabs button,.tabs button:hover,.primary:hover,.box .copy) {color:var(--txt)}
+.paper :is(input,textarea)::placeholder {color:var(--dim)}
+.paper :is(.bar button.on,.qitem.on,.compare button.selected,.option.missed,.popup button.focus,.box,.slider,.secondary,button:hover,.option small,kbd) {
+ background:var(--wash);color:var(--txt);border-color:var(--line)
+}
+.paper :is(.check,.danger,.warn,.copy em,.option.missed,.tabs .on,nav .on,.compare button.selected,.bar button.on,.text,.invite,.chip,.saved) {color:var(--mint)!important}
+.paper .saved svg{fill:var(--wash)}
+.paper .vsep {background:var(--line)}
+.paper button,.paper .box,.paper .chip,.paper .compare .row {border-radius:3px}
+.paper :is(.invite,.option,.tag,.chip,kbd) {border-color:var(--line);background:var(--wash)}
+.paper .ratio i:first-child {border-color:currentColor}
+.paper .primary,.paper .primary:hover {color:var(--paper);background:var(--mint);box-shadow:none}
+.paper .primary:hover {filter:brightness(.92)}
+.paper .dot {background:var(--route)}
+.paper :is(.dot,.ring),.paper nav .on:after {box-shadow:none}
+.paper #remote span {color:white}
+.darkpaper #remote span {color:#14202A}
+.paper :focus-visible {outline-color:var(--route)}
+.paper input[type=range]{background:linear-gradient(to right,var(--mint) var(--val),var(--line) var(--val))}
+.paper input[type=range]::-webkit-slider-thumb {background:var(--mint);box-shadow:none}
+.paper #curvePlot [filter]{display:none}
+.paper #curvePlot [stroke="#70b5ee"],.paper #curvePlot [stroke="#62758c"] {stroke:var(--dim)}
+.paper #curvePlot [stroke="#70f0d5"] {stroke:var(--ring-a)}
+.paper #curvePlot [stroke^="#ffc473"] {stroke:var(--ring-b)}
+.paper #curvePlot [fill="#ffc473"] {fill:var(--mint);stroke:var(--paper)}
+.paper #curvePlot [fill="#a9bad2"] {fill:var(--dim)}
+.paper #eq b,.paper #caption em {color:var(--route)!important}
+.paper #eq span {color:var(--dim)}

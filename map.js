@@ -78,7 +78,8 @@ function rebuild(){
  // Leave the route for this problem unmarked until the player asks or solves it.
  const blind=calculus&&mode==='practice'&&!routeVisible
  const pts=Object.values(all).filter(visible),rels=edges(),adj=new Set(blind?[]:rels.filter(z=>z.includes(focusId)).flat()),coords={}
- if(!backdrop)c.drawImage(skyImg,0,0,W,H)
+ if(paperPack)paintPaper(c,paperPack)
+ else if(!backdrop)c.drawImage(skyImg,0,0,W,H)
  else if(backdrop.image){
   const img=backdrop.image,k=Math.max(W/img.width,H/img.height)
   c.drawImage(img,(W-img.width*k)/2,(H-img.height*k)/2,img.width*k,img.height*k)
@@ -87,7 +88,7 @@ function rebuild(){
  pieces=[]
  for(let a of pts)coords[a.id]=mpos(a)
  // Clusters of faint reference stars around the large nodes
- if(!backdrop)for(let a of pts){
+ if(!paperPack&&!backdrop)for(let a of pts){
   const {x,y}=coords[a.id],co=palette[a.g],s=clamp(scale,.55,1.8)
   if(x<-300||x>W+300||y<-300||y>H+300)continue
   radial(c,x,y,145*s,co,a.id===focusId?.095:.05)
@@ -116,6 +117,7 @@ function rebuild(){
   if(ida==='deriv'&&idb==='chain')bend=-.24
   if(ida==='square'&&idb==='pyth')bend=-.32
   let p={x:(a.x+b.x)/2-dy*bend,y:(a.y+b.y)/2+dx*bend}
+  if(paperPack){paperEdge(c,a,b,p,active,paperPack);continue}
   let g=c.createLinearGradient(a.x,a.y,b.x,b.y)
   g.addColorStop(0,ca+(active?'fa':'8a'));g.addColorStop(1,cb+(active?'fc':'7b'))
   c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(p.x,p.y,b.x,b.y);c.strokeStyle=g
@@ -133,40 +135,46 @@ function rebuild(){
   if(x<-110||x>W+110||y<-80||y>H+80)continue
   const rr=getRadius(a,sel),big=adj.has(a.id)
   c.save();c.translate(x,y)
-  if(sel||hot){
-   radial(c,0,0,sel?120:60,co,sel?.14:.16)
-   ring(c,0,0,sel?40:rr+15,co+'50',1)
-   if(sel){
-    c.setLineDash([1,5]);ring(c,0,0,49,co+'8c',1.25);c.setLineDash([])
-    for(let j=0;j<4;j++){c.fillStyle=co;c.fillRect(37.5,-.8,6,1.6);c.rotate(PI/2)}
+  let offset
+  if(paperPack){
+   offset=paperNode(c,a,sel,hot,paperPack)+7
+  } else {
+   if(sel||hot){
+    radial(c,0,0,sel?120:60,co,sel?.14:.16)
+    ring(c,0,0,sel?40:rr+15,co+'50',1)
+    if(sel){
+     c.setLineDash([1,5]);ring(c,0,0,49,co+'8c',1.25);c.setLineDash([])
+     for(let j=0;j<4;j++){c.fillStyle=co;c.fillRect(37.5,-.8,6,1.6);c.rotate(PI/2)}
+    }
    }
+   radial(c,0,0,rr*(sel?5.6:4.5),co,sel?.52:.31)
+   let rings=0
+   for(let m of [0,1])if((a.m&(1<<m))&&prefs.rings[m]&&(prefs.scene==='shared'||m===local)){
+    let col=playerColor[m],r=sel?23+rings*7:rr+5.1+rings*4.6
+    ring(c,0,0,r,'#0911206e',sel?4:3);ring(c,0,0,r,col+(sel?'ff':'ef'),sel?2.1:1.5)
+    rings++
+   }
+   if(!rings)ring(c,0,0,rr+5,co+'40',1)
+   const body=c.createRadialGradient(-rr*.13,-rr*.17,.1,0,0,rr)
+   body.addColorStop(0,sel?'#fffff2':'#f3faff');body.addColorStop(.43,sel?'#fff4cb':co);body.addColorStop(1,co)
+   c.shadowColor=co;c.shadowBlur=sel?15:7;dot(c,0,0,rr,body);c.shadowBlur=0
+   offset=sel?55:rr+(rings===2?17:14)
   }
-  radial(c,0,0,rr*(sel?5.6:4.5),co,sel?.52:.31)
-  let rings=0
-  for(let m of [0,1])if((a.m&(1<<m))&&prefs.rings[m]&&(prefs.scene==='shared'||m===local)){
-   let col=playerColor[m],r=sel?23+rings*7:rr+5.1+rings*4.6
-   ring(c,0,0,r,'#0911206e',sel?4:3);ring(c,0,0,r,col+(sel?'ff':'ef'),sel?2.1:1.5)
-   rings++
-  }
-  if(!rings)ring(c,0,0,rr+5,co+'40',1)
-  const body=c.createRadialGradient(-rr*.13,-rr*.17,.1,0,0,rr)
-  body.addColorStop(0,sel?'#fffff2':'#f3faff');body.addColorStop(.43,sel?'#fff4cb':co);body.addColorStop(1,co)
-  c.shadowColor=co;c.shadowBlur=sel?15:7;dot(c,0,0,rr,body);c.shadowBlur=0
   c.restore()
   if((scale<.68||mw<570&&scale<.87)&&!sel&&!hot&&!big&&a.r<6)continue
   let label=a.id==='sum'?'奇数求和':calculus&&a.q!=null?'例 '+(a.q+1):a.title
   if([...label].length>10)label=[...label].slice(0,9).join('')+'…'
   const size=sel?18:hot?16:clamp((mw<820?13:14)+(a.r>=6?1:0)+(scale-1)*2,12,18)
-  let font=(sel||hot?'700 ':big?'500 ':'400 ')+size+'px '+fontStack
+  let font=(sel||hot?'700 ':big?'500 ':'400 ')+size+'px '+(paperPack?.type==='serif'?'"Songti SC",SimSun,"Noto Serif CJK SC",serif':fontStack)
   c.font=font;let width=c.measureText(label).width
-  labels.push({x,y:y+(sel?55:rr+(rings===2?17:14)),font,label,size,width,sel,hot,co:sel?co:big||a.r>5||hot?'#edf3ff':'#c2cde0'})
+  labels.push({x,y:y+offset,font,label,size,width,sel,hot,co:paperPack?(sel?paperPack.path:paperPack.ink):sel?co:big||a.r>5||hot?'#edf3ff':'#c2cde0'})
  }
  const occupied=[]
  for(let l of labels.reverse()){
   let x=l.x,y=l.y+l.size*.48,w=l.width*.5+4
   if(!l.sel&&!l.hot&&occupied.some(o=>Math.abs(o.x-x)<o.w+w&&Math.abs(o.y-y)<l.size+5))continue
   occupied.push({x,y,w});c.textAlign='center';c.textBaseline='middle';c.font=l.font;c.lineJoin='round'
-  c.lineWidth=4;c.strokeStyle='#09101de0';c.strokeText(l.label,x,y);c.fillStyle=l.co;c.fillText(l.label,x,y)
+  c.lineWidth=4;c.strokeStyle=paperPack?.paper||'#09101de0';c.strokeText(l.label,x,y);c.fillStyle=l.co;c.fillText(l.label,x,y)
  }
  mapDirty=false
 }
@@ -193,7 +201,7 @@ function hit(x,y){
   if(!visible(a))continue
   let p=mpos(a),d=Math.hypot(x-p.x,y-p.y)
   if(d<(mobile()?23:17)&&d<min){key=a.id;min=d}
-  else if(!key&&Math.abs(x-p.x)<Math.min(72,a.title.length*7+4)&&Math.abs(y-p.y-(a.id===focusId?64:31))<10)key=a.id
+  else if(!key&&Math.abs(x-p.x)<Math.min(72,a.title.length*7+4)&&Math.abs(y-p.y-(a.id===focusId?(paperPack?44:64):31))<10)key=a.id
  }
  return key
 }

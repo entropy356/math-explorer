@@ -1,0 +1,13 @@
+{
+  "format": "math-atlas/1",
+  "name": "象牙书纸",
+  "paper": "#F7F2E7",
+  "ink": "#302B24",
+  "accent": "#884829",
+  "path": "#493F35",
+  "players": ["#375962", "#BF885D"],
+  "center": "#F7EBD2",
+  "texture": "fiber",
+  "edges": "curve",
+  "type": "serif"
+}

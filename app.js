@@ -87,10 +87,14 @@ function settings(){
  modal('设置','<div class="label">演示地图</div><div class="row maps">'+
   btn('topic','不定积分',calculus?'check':'','grow '+(calculus?'primary':'secondary'),'data-id="calculus"')+
   btn('topic','奇数与正方形',calculus?'':'check','grow '+(!calculus?'primary':'secondary'),'data-id="odd"')+
-  '</div><p class="note" style="margin-top:8px">两张地图分开存档，共用背景。</p><div class="sep"></div><section class="stack mt" id="appearance"><div class="split"><b>星图背景</b><button id="restoreSky">恢复默认星空</button></div>'+
+  '</div><p class="note" style="margin-top:8px">两张地图分开存档，共用外观。</p>'+
+  '<section id="packSettings"><div class="sep"></div><div class="split"><b>外观资源包</b>'+
+  '<button class="text" id="addPack">导入 JSON</button><input type="file" id="packFile" hidden accept=".json,application/json"></div>'+
+  '<div id="packList"></div><p id="packStatus" class="note" role="status">外观仅在本机生效。切回原有星图可使用之前的自定义背景。</p></section><div class="sep"></div><section class="stack mt" id="appearance"><div class="split"><b>星图背景</b><button id="restoreSky">恢复默认星空</button></div>'+
  '<div id="sample"></div><div class="row"><label class="secondary grow" for="skyColor"><input type="color" id="skyColor">纯色</label>'+
  '<button class="secondary grow" id="pickSky">选择图片</button><input hidden id="skyFile" type="file" accept="image/png,image/jpeg,image/webp"></div>'+
  '<div class="note">更改自动保存在本机。图片会居中裁切并略微调暗，方便阅读节点。</div></section>')
+ setupPacks()
  const sample=$('#sample'),color=$('#skyColor'),file=$('#skyFile')
  function preview(){
   if(!backdrop)sample.style.background='url("'+skyImg.toDataURL('image/jpeg',.65)+'") center / cover'
@@ -287,7 +291,7 @@ function refreshFriend(){
  let el=$('#friendStep');if(!el||!focusId)return
  const peerDraft=model.draft[(1-local)+'_'+focusId]
  let val=peerDraft||(!nowPeer&&focusId===home&&model.friend.lemma?topic.remark:'')
- el.innerHTML='<div class="split"><span class="label" style="color:'+playerColor[1-local]+'">'+esc(otherName())+' 的推导'+(nowPeer?'':peerDraft?' · 已保存':' · 演示')+'</span></div>'+
+ el.innerHTML='<div class="split"><span class="label" style="color:var(--friend,'+playerColor[1-local]+')">'+esc(otherName())+' 的推导'+(nowPeer?'':peerDraft?' · 已保存':' · 演示')+'</span></div>'+
  (val?'<p class="copy">'+esc(val)+'</p>':'<p class="note">'+(nowPeer?'对方的推导会实时显示在这里。':'在另一个窗口打开地图，一起写下思路。')+'</p>')+
  (focusId===home&&!nowPeer&&!model.friend.lemma?btn('demo',demo?'正在添加引理…':'请'+otherName()+'补充引理','play','text mt',demo?'disabled':''):!nowPeer&&!val?btn('room','打开联机面板','group','text mt'):'')+
  (all.lemma&&focusId===home&&visible(all.lemma)?'<div class="mt">'+tag('lemma')+'</div>':'')
@@ -531,6 +535,6 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{if(e.code==='Space')spaceHeld=false})
 window.addEventListener('blur',()=>{spaceHeld=false;drag=null;contacts.clear()})
 window.addEventListener('resize',resize)
-read();membership();changeTool('pointer');render();resize()
+read();restorePacks();membership();changeTool('pointer');render();resize()
 if(mobile())fit()
 send({hello:true});requestAnimationFrame(draw)

@@ -1,0 +1,13 @@
+{
+  "format": "math-atlas/1",
+  "name": "工程制图",
+  "paper": "#EDF3F4",
+  "ink": "#0C314B",
+  "accent": "#00639B",
+  "path": "#006DB1",
+  "players": ["#006BAA", "#DC4618"],
+  "center": "#DEF2F9",
+  "texture": "grid",
+  "edges": "angled",
+  "type": "sans"
+}
