@@ -33,7 +33,7 @@ const ib=(act,label,icon,cls='')=>btn(act,'',icon,'ib '+cls,'aria-label="'+label
 const dialog=$('#dialog'),panel=$('#panel'),query=$('#query')
 let tab='about',n=5,play=null,chapter=topic.chapter,qno=0,savedOnly=false,demo=false,nowPeer=false,peerTime=0,latestSent=0,lastMove=0,questionResult=null,pendingPosition=null,hintOpen=false,bookAnswer=false,showBookList=false,human=0,timer,simTimers=[],busy=false
 const key=calculus?'skyMath.integrals.v1:':'skyMath.v3:',channel=typeof BroadcastChannel==='function'?new BroadcastChannel(calculus?'atlas-integrals-v1':'atlas-v3'):null
-const empty=()=>({extra:{},pos:{},draft:{},added:{},mask:{},note:{},mark:{},solved:{},attempts:{},friend:{}})
+const empty=()=>({extra:{},pos:{},lean:{},draft:{},added:{},mask:{},note:{},mark:{},solved:{},attempts:{},friend:{}})
 local=location.hash==='#xiaoman'?1:0
 function read(){
  model=empty()
@@ -56,9 +56,11 @@ function sync(){
 }
 function write(section,id,value){
  model[section][id]=value
- try{localStorage.setItem(key+section+'/'+id,JSON.stringify(value))}catch{toast('本页暂存，浏览器未允许本地持久保存')}
+ let stored=true
+ try{localStorage.setItem(key+section+'/'+id,JSON.stringify(value))}catch{stored=false;toast('本页暂存，浏览器未允许本地持久保存')}
  if(['mask','added','pos'].includes(section))sync()
  if(section==='extra'){request();refreshRelated()}
+ return stored
 }
 function toast(msg){clearTimeout(timer);let e=$('#toast');e.textContent=msg;e.classList.add('show');timer=setTimeout(()=>e.classList.remove('show'),2600)}
 function modal(title,body){
@@ -156,6 +158,10 @@ window.addEventListener('storage',e=>{
  let [section,id]=e.key.slice(key.length).split('/')
  if(!Object.hasOwn(model,section)||e.newValue===null)return
  let val=JSON.parse(e.newValue);model[section][id]=val
+ if(section==='lean'){
+  if(id===myKey(focusId)&&$('#leanSummary'))$('#leanSummary').textContent=leanStatus(val)
+  return
+ }
  if(section==='draft'||section==='friend'){refreshFriend();return}
  if(section==='extra'&&val&&visible(all[val.a])&&visible(all[val.b])){toast('地图上新增了一条连接')}
  if(section==='added'&&val?.private&&val.owner!==local)return
@@ -273,8 +279,8 @@ function humanCard(a){
 }
 function proof(a){
  const id=a.id,k=myKey(id),val=model.draft[k]||'',friend=prefs.scene==='shared'&&!a.private
- return '<div class="stack"><div><div class="split"><label class="label" for="draft">我的推导</label><span class="note" id="draftState">'+(model.solved[k]?'个人已认可':val?'已保存':'自由书写')+'</span></div><textarea id="draft" class="field" maxlength="6000" rows="5" placeholder="Given …&#10;由 [引理] 可得 …&#10;&#10;也可以直接用中文记录思路">'+esc(val)+'</textarea><div class="split mt">'+btn('cite','引用节点','line','text')+'<span class="note">本地保存 · 未作机器验证</span></div><div id="refs"></div></div>'+
- (friend?'<div id="friendStep" class="box"></div>':'')+humanCard(a)+related(id)+'</div>'
+ return '<div class="stack"><div><div class="split"><label class="label" for="draft">我的推导</label><span class="note" id="draftState">'+(model.solved[k]?'个人已认可':val?'已保存':'自由书写')+'</span></div><textarea id="draft" class="field" maxlength="6000" rows="5" placeholder="Given …&#10;由 [引理] 可得 …&#10;&#10;也可以直接用中文记录思路">'+esc(val)+'</textarea><div class="split mt">'+btn('cite','引用节点','line','text')+'<span class="note">文字推导 · 本地保存</span></div><div id="refs"></div></div>'+
+ leanEntry(k)+(friend?'<div id="friendStep" class="box"></div>':'')+humanCard(a)+related(id)+'</div>'
 }
 function refs(){
  const el=$('#refs'),field=$('#draft')
@@ -468,6 +474,7 @@ function action(v,b){
  case 'savedFilter':savedOnly=!savedOnly;listSearch();break
  case 'node':dialog.close();query.blur();selectNode(id);break
  case 'help':help();break
+ case 'lean':openLean();break
  case 'settings':settings();break
  case 'topic':{
   const url=new URL(location.href)
@@ -478,7 +485,7 @@ function action(v,b){
   break
  }
  case 'dismiss':dialog.close();break
- case 'reset':modal('重置演示','<p class="copy">这会清除本浏览器当前地图中两位演示玩家的新增节点、笔记、推导和答题记录，恢复初始地图。</p><div class="row mt">'+btn('dismiss','取消','','secondary grow')+btn('confirm','清空并重置','','secondary danger grow')+'</div>');break
+ case 'reset':modal('重置演示','<p class="copy">这会清除本浏览器当前地图中两位演示玩家的新增节点、笔记、推导、Lean 草稿与检查结果和答题记录，恢复初始地图。</p><div class="row mt">'+btn('dismiss','取消','','secondary grow')+btn('confirm','清空并重置','','secondary danger grow')+'</div>');break
  case 'confirm':
   try{Object.keys(localStorage).filter(k=>k.startsWith(key)).forEach(k=>localStorage.removeItem(k));localStorage.setItem(key+'reset',String(Date.now()))}catch{}
   location.reload();break

@@ -172,6 +172,7 @@ function drillPanel(){
   body+='<div class="split">'+btn('hint',hintOpen?'收起提示':'给点提示','bulb','text')+btn('solution','参考解答','book','text')+'</div>'
  }else{
   body+='<div class="box stack"><strong class="mint">答对了</strong><div class="math">'+results[0]+' + C</div><p class="copy">'+why+'</p><div><span class="label">求导验算</span><p class="copy">'+check+'</p></div></div>'
+  body+='<div class="mt">'+leanEntry(myKey('q'+qno))+'</div>'
   if(qno<2)body+='<div class="mt">'+btn('question','只换分子，再试一次','pen','text','data-i="'+(1-qno)+'"')+'</div>'
  }
  if(routeVisible){

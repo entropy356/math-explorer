@@ -137,3 +137,18 @@ aside.expanded{height:80dvh}.expand{display:flex!important}#stage:has(aside.expa
  aside:not(.expanded) .plot{grid-template-columns:43% 57%}
  aside:not(.expanded) .plot .equation{font-size:13px}
 }
+
+/* Node-local Lean editor */
+dialog.glass:has(#leanBox){width:min(780px,96vw);overflow-wrap:anywhere}
+.leanEntry{justify-content:space-between;white-space:normal}
+.leanControls{flex-wrap:wrap}
+#leanSample{width:auto;min-width:165px;max-width:100%}
+#leanSource{font:14px/1.62 ui-monospace,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;max-height:42dvh}
+#leanBox pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+#leanBox summary{cursor:pointer}
+#leanResult{font-size:14px;max-height:28dvh;overflow:auto}
+@media(max-width:540px){#leanSample{flex-basis:100%}dialog.glass:has(#leanBox){padding:14px}}
+#leanBox{grid-template-columns:minmax(0,1fr)}
+#leanResult button{padding:0;font-size:13px}
+#leanPreview pre{overflow:auto;max-height:25dvh;tab-size:2;font-size:14px}
+#leanBox #leanPreview pre{white-space:pre}
