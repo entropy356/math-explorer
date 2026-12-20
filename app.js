@@ -322,7 +322,7 @@ function exercises(a){
  const qs=questions.map((v,i)=>i).filter(i=>a.q===i||questions[i][0]===a.id||applications.some(t=>t.includes(a.id)&&t.includes('q'+i)))
  return '<div class="label">'+(qs.length?'相关练习':'从本章开始练习')+'</div>'+listQs(qs.length?qs:[0,1,2,3])
 }
-function listQs(seq){return seq.map(i=>'<button class="qitem" data-act="question" data-i="'+i+'"><i class="dot" style="--c:'+palette[all[questions[i][0]].g]+'"></i><span>'+nodes['q'+i].title+'</span><span class="note">'+(model.attempts[myKey(i)]?.ok?'已答对':'开始练习')+'</span></button>').join('')}
+function listQs(seq){return seq.map(i=>'<button class="qitem" data-act="question" data-i="'+i+'"><i class="dot" style="--c:'+palette[calculus?nodes['q'+i].g:all[questions[i][0]].g]+'"></i><span>'+nodes['q'+i].title+'</span><span class="note">'+(model.attempts[myKey(i)]?.ok?'已答对':'开始练习')+'</span></button>').join('')}
 function panelHead(html,save=false){
  return '<div class="topline"><div class="meta">'+html+'</div>'+ib('expand','展开或收起',panel.classList.contains('expanded')?'down':'up','expand')+
  (save?ib('favorite','收藏节点','save',model.mark[myKey(focusId)]?'saved':''):'')+ib('close','关闭','close')+'</div>'
@@ -371,6 +371,7 @@ function render(){
  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.act===mode))
  if(!all[focusId]){panel.innerHTML='';return}
  panel.innerHTML=mode==='map'?mapPanel(all[focusId]):mode==='book'?bookPanel():practicePanel()
+ if(calculus&&mode==='practice')bindDrill()
  if($('#curveC'))bindCurve()
  const slider=$('#nSlider')
  if(slider){diagram();slider.oninput=()=>{stopPlay();n=+slider.value;diagram()}}
@@ -450,7 +451,9 @@ function action(v,b){
  case 'prevQ':practice(qno-1);break
  case 'nextQ':practice((qno+1)%questions.length);break
  case 'pickQ':modal('本章练习',listQs(questions.map((_,j)=>j)));break
- case 'curve':curveIndex=i;scrollKeep(render);break
+ case 'showCurveAnswer':curveAnswer=true;scrollKeep(render);break
+ case 'curve':curveIndex=i;curveAnswer=false;scrollKeep(render);break
+ case 'compareSteps':advanceDrill('compare');break
  case 'pickStep':pickStep(i);break
  case 'revealRoute':routeVisible=true;scrollKeep(render);break
  case 'retry':practice(qno);break

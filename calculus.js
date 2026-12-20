@@ -1,5 +1,3 @@
-// Each exercise pairs a useful first move with an antiderivative and a derivative check.
-// Alternative options describe specific steps, not every possible way to solve the integral.
 function calculusTopic(){
  const nodes={}
  const raw=[
@@ -45,59 +43,132 @@ function calculusTopic(){
  ['parts','遇到两个因子的乘积','x cos x 中，x 的导数是 1，cos x 又很容易积分。取 u = x，dv = cos x dx，把一次乘积积分变成更简单的三角积分。','为什么最后是加 cos x？','分部积分得 x sin x − ∫ sin x dx。因为 ∫ sin x dx = −cos x + C，两个负号相抵。',4],
  ['split','分母能帮你拆分子','看到 x²/(1 + x²)，尝试把分子写成 (1 + x²) − 1。约去相同部分，剩下的分式就眼熟了。','若分子是 x² + 3 呢？','被积函数为 1 + 2/(1 + x²)，所以原函数族是 x + 2 arctan x + C。',6]
  ]
- // First option in each tuple is correct. Rotate the display order in the UI.
+ // Rows share the same possible outcomes. Check both predictions together.
+ // Each result pairs a candidate with feedback on its derivative (null means correct).
+ const ratioQuestion='令 u = 1 + x²。换个分子后，分子乘上 dx，分别是 du 的多少倍？'
+ const ratioChoices=['1 倍','½ 倍','非固定倍数']
+ const xRow=['分子为 x',1,'比较 x dx 和 2x dx，相差的是常数还是变量？']
  const drills=[
- ['sub log','2x / (1 + x²)','分母求导后，能在分子找到它吗？',
-  ['令 u = 1 + x²，du = 2x dx','直接把分子当成常数 1','令 u = x²，du = x dx'],
-  ['ln(1 + x²)','2 ln(1 + x²)','arctan x'],
-  '分母的微分刚好是 2x dx。换元后只剩 ∫ du/u。','1 + x² 始终为正。对 ln(1 + x²) 求导，得到 2x/(1 + x²)。'],
- ['atan','1 / (1 + x²)','想一想 tan y = x 两边求导会得到什么。',
-  ['认出 arctan x 的导数','把 dx 直接换成 d(1 + x²)','拆成 1 + 1/x²'],
-  ['arctan x','ln(1 + x²)','tan x'],
-  '这里没有 2x。套用 (arctan x)′ = 1/(1 + x²)。','令 y = arctan x。由 tan y = x 得 (1 + x²)y′ = 1。'],
- ['power linear','(3x² − 4x + 2)','把三项分开，每一项的指数各加一。',
-  ['分别求三项的原函数','把每个指数减一','常数项积分后直接忽略'],
-  ['x³ − 2x² + 2x','x³ − 4x² + 2','6x − 4'],
-  '积分后，3x² 变成 x³，−4x 变成 −2x²，常数 2 变成 2x。','逐项求导得 3x² − 4x + 2。'],
- ['sub exp','x exp(x²)','指数是 x²，它的微分比 x dx 多了什么？',
-  ['令 u = x²，x dx = du/2','令 u = x²，x dx = 2 du','分别积分后把结果相乘'],
-  ['½ exp(x²)','exp(x²)','2 exp(x²)'],
-  '把 x dx 换成 du/2，积分变成 ½ ∫ exp(u) du。','½ exp(x²) 的导数为 ½ · 2x · exp(x²)，正好是 x exp(x²)。'],
- ['parts trig','x cos x','哪个因子求导一次就变成常数？',
-  ['取 u = x，dv = cos x dx','把两个因子分别积分再相乘','把 x 当成常数提出'],
-  ['x sin x + cos x','x sin x − cos x','x sin x'],
-  '分部积分得到 x sin x − ∫ sin x dx。注意 sin x 的原函数是 −cos x。','对 x sin x + cos x 求导，sin x 和 −sin x 相消，只剩 x cos x。'],
- ['sub trig','cos(3x)','求导时内层的 3 会乘到外面。',
-  ['令 u = 3x，dx = du/3','令 u = 3x，dx = 3 du','用 cos(3x) = 3 cos x'],
-  ['sin(3x) / 3','3 sin(3x)','−sin(3x) / 3'],
-  '代入后得到 ⅓ ∫ cos u du。','[sin(3x)/3]′ = 3 cos(3x)/3。'],
- ['split atan','x² / (1 + x²)','用分母减 1 来表示分子。',
-  ['写成 1 − 1/(1 + x²)','约掉 x² 得到 1/2','把分子当成分母的导数'],
-  ['x − arctan x','x + arctan x','ln(1 + x²)'],
-  '分子写成 (1 + x²) − 1，拆项就能直接积分。','1 − 1/(1 + x²) 通分后正好是原式。'],
- ['complete atan','1 / (x² + 2x + 2)','先把分母配成一个平方加 1。',
-  ['分母配成 (x + 1)² + 1','分母配成 (x + 1)²','直接把分母换成 x² + 1'],
-  ['arctan(x + 1)','arctan x + 1','ln(x² + 2x + 2)'],
-  '令 u = x + 1，积分化为 ∫ du/(1 + u²)。','[arctan(x + 1)]′ = 1/[1 + (x + 1)²]。'],
- ['frac log','1 / [x(x + 1)]','在不含 0 和 −1 的区间内，试着先通分检验。',
-  ['分解为 1/x − 1/(x + 1)','分解为 1/x + 1/(x + 1)','直接约掉两个 x'],
-  ['ln|x| − ln|x + 1|','ln|x| + ln|x + 1|','ln|x + 1| − ln|x|'],
-  '在任一避开 0、−1 的区间上，分别对两个分式积分。','求导后通分，分子为 (x + 1) − x = 1。各区间的常数可以不同。'],
- ['parts exp','x eˣ','eˣ 积分不变，x 求导会变简单。',
-  ['取 u = x，dv = eˣ dx','取 dv = eˣ dx，得 v = x eˣ','取 u = x，得 du = x dx'],
-  ['(x − 1)eˣ','(x + 1)eˣ','x eˣ'],
-  '分部积分得到 x eˣ − ∫ eˣ dx。','按乘积法则，eˣ + (x − 1)eˣ = x eˣ。']
+ {
+  path:'sub log',expr:'2x / (1 + x²)',
+  prompt:ratioQuestion,choices:ratioChoices,
+  rows:[['分子为 2x',0,'先把 d(1 + x²) 写完整，再看系数。'],xRow],
+  hint:'若只改一个常数倍，原来的换元还能用吗？',
+  insight:'2x dx = du，x dx = ½ du。两式都能化成 ∫ du/u 的常数倍，只是系数不同。',
+  results:[['ln(1 + x²)',null],['½ ln(1 + x²)','求导后分子是 x。哪一个分子才需要这个 ½？'],['arctan x','求导后分子是 1。再看原式的分子随 x 怎样变化。']],
+  transfer:['如果分子改成 2x + 1，只用原来的换元能把整个积分变成 ∫ du/u 吗？','把分子拆成 2x 和 1。前一项能直接换元，后一项要另算。两部分的原函数分别是 ln(1 + x²) 和 arctan x。'],
+  check:'1 + x² 始终为正。对 ln(1 + x²) 求导，得到 2x/(1 + x²)。'
+ },
+ {
+  path:'atan',expr:'1 / (1 + x²)',
+  prompt:ratioQuestion,choices:ratioChoices,
+  rows:[['分子为 1',2,'若 1 = k·2x 对所有 x 都成立，代入 x = 0 会怎样？'],xRow],
+  hint:'比较分子与分母的导数。能用一个固定的数把它们联系起来吗？',
+  insight:'x dx 只差一个系数，dx 却缺了因子 x。用分母换元不能直接得到 k∫ du/u。试着在导数表里找整个分式。',
+  results:[['arctan x',null],['ln(1 + x²)','链式法则让分子变成了 2x。代入 x = 0，比一比斜率。'],['½ ln(1 + x²)','½ 抵消了 2，求导后分子仍有 x。它对应哪一行？']],
+  transfer:['分子从 1 改成 2，能直接用分母换元了吗？','还是缺了 x。常数 2 可以直接提出，得到 2 arctan x + C。'],
+  check:'令 y = arctan x。由 tan y = x 得 (1 + x²)y′ = 1，所以 y′ = 1/(1 + x²)。'
+ },
+ {
+  path:'power linear',expr:'(3x² − 4x + 2)',
+  prompt:'想用一个幂函数产生中间项。把 −4x 改成 −4x²，原函数的系数会怎样变？',
+  choices:['−4','−2','−4/3'],
+  rows:[['要得到 −4x，求 ax² 中的 a',1,'把 ax² 求导，x 前的系数是 a 还是 2a？'],['要得到 −4x²，求 ax³ 中的 a',2,'把 ax³ 求导，看看哪一个指数乘到了前面。']],
+  hint:'先留一个未知系数，把猜到的那一项求导，再比较同次项。',
+  insight:'(ax²)′ = 2ax，(ax³)′ = 3ax²。两次要凑的都是 −4，除数却取决于原函数的指数。',
+  results:[['x³ − 2x² + 2x',null],['3x³ − 2x² + 2x','对 3x³ 求导得到 9x²。首项积分后，原来的系数还要保留吗？'],['x³ − 2x² + 2','代入 x = 0，被积函数的值是 2。这个选项在 0 处的导数是多少？']],
+  transfer:['若只把最后的 +2 换成 −2，原函数要怎样改？','被积函数减少了 4。原函数减去 4x 就行，改积分常数不会改变导数。'],
+  check:'逐项求导，得到 3x² − 4x + 2。常数项 2 来自 2x 的导数。'
+ },
+ {
+  path:'sub exp',expr:'x exp(x²)',
+  prompt:'都把指数记作 u。只改指数，换元后 exp(u) du 前还乘着什么？',
+  choices:['½','1','u'],
+  rows:[['x exp(x²) dx',0,'写出 du 后，先单独解出 x dx。'],['x exp(x) dx',2,'此时 u = x，dx 变成 du。外面的 x 去了哪里？']],
+  hint:'指数求导以后，能带走外面的整个因子吗？',
+  insight:'指数是 x² 时，x dx = ½ du。指数是 x 时，x dx = u du，换完仍是乘积。只看见指数函数还不够。',
+  results:[['½ exp(x²)',null],['exp(x²)','求导会带出因子 2x。跟原式比，还需要乘一个什么系数？'],['2 exp(x²)','求导后系数是 2 × 2。要抵消链式法则带来的 2，该乘还是除？']],
+  transfer:['把指数换成 x³，外面的 x 还够吗？','d(x³) = 3x² dx，外面还差一个 x。若改为 x² exp(x³)，就能直接换成 ⅓ exp(u) du。'],
+  check:'[½ exp(x²)]′ = ½ · 2x · exp(x²) = x exp(x²)。'
+ },
+ {
+  path:'parts trig',expr:'x cos x',
+  prompt:'两种分部积分都成立。哪种更省事？先判断 ∫ v du 里，三角函数前的多项式是几次的。',
+  choices:['0 次','1 次','2 次'],
+  rows:[['u = x，dv = cos x dx',0,'先写 du。原来的 x 在求导后还在吗？'],['u = cos x，dv = x dx',2,'从 dv 求 v 要做积分。x 的次数会升还是降？']],
+  hint:'分别写出 v 和 du。暂时遮住 uv，只比较余下的积分。',
+  insight:'取 u = x，余下的是 ∫ sin x dx。反过来，v = x²/2，余下的是 −½∫ x² sin x dx。前者一步就消去了多项式因子。',
+  results:[['x sin x + cos x',null],['x sin x − cos x','求导会出现两项同号的 sin x。要让它们抵消，哪一项该变号？'],['x sin x + sin x','求导后多出 sin x + cos x。你需要抵消的是乘积求导产生的哪一项？']],
+  transfer:['换成 x² cos x，沿用刚才的分法，一次就够吗？','取 u = x²，第一次余下 2∫ x sin x dx，次数从 2 降到 1。再对 x 求一次导，就只剩三角函数。'],
+  check:'(x sin x + cos x)′ = sin x + x cos x − sin x = x cos x。'
+ },
+ {
+  path:'sub trig',expr:'cos(3x)',
+  prompt:'都用角度作 u。把角度从 3x 换成 x/3，dx 分别等于多少倍的 du？',
+  choices:['⅓ 倍','1 倍','3 倍'],
+  rows:[['u = 3x',0,'写出 du = 3 dx，再把 dx 单独放在等号左边。'],['u = x/3',2,'先写成 x = 3u，再对两边取微分。']],
+  hint:'分别写出 x 关于 u 的表达式，再求微分。',
+  insight:'角度变快 3 倍时，dx = du/3。角度变慢到原来的 ⅓ 时，dx = 3 du。积分系数要抵消内层求导的倍率。',
+  results:[['sin(3x) / 3',null],['3 sin(3x)','求导时里面和外面的 3 相乘，得到 9 cos(3x)。'],['−sin(3x) / 3','代入 x = 0，这个选项的导数为 −1，原式是多少？']],
+  transfer:['角度改成 3x + 5，外面的系数会变吗？','不会。常数 5 的导数是 0，仍有 du = 3 dx。'],
+  check:'[sin(3x)/3]′ = 3 cos(3x)/3 = cos(3x)。'
+ },
+ {
+  path:'split atan',expr:'x² / (1 + x²)',
+  prompt:'分母保持 1 + x²。把分式写成 1 + r/(1 + x²)，两次余下的 r 各是多少？',
+  choices:['−1','1','2'],
+  rows:[['分子为 x²',0,'把 1 通分回去。分子里的常数要怎样才能消掉？'],['分子为 x² + 3',2,'分母本身已经带了一个 1。还要补多少才能得到 3？']],
+  hint:'分子和分母的最高次项相同，先试着从分式中减去 1。',
+  insight:'x² 比分母少 1，x² + 3 比分母多 2。拆出的整项都是 1，余项的符号却相反。',
+  results:[['x − arctan x',null],['x + arctan x','求导后通分，分子是 x² + 2。要消掉常数项，该加还是减？'],['arctan x − x','求导后分子是 −x²。检查拆出的整项是 1 还是 −1。']],
+  transfer:['分子改成 2x² + 1，拆出的整项和余数各是多少？','2x² + 1 = 2(1 + x²) − 1，所以是 2 − 1/(1 + x²)。'],
+  check:'(x − arctan x)′ = 1 − 1/(1 + x²) = x²/(1 + x²)。'
+ },
+ {
+  path:'complete atan',expr:'1 / (x² + 2x + 2)',
+  prompt:'把分母写成 (x + a)² + r，其中 a 和 r 都是常数。只改一次项的符号，余数 r 会变吗？',
+  choices:['−1','1','2'],
+  rows:[['x² + 2x + 2',1,'把 (x + 1)² 展开。它已经贡献了多少常数项？'],['x² − 2x + 2',1,'把 (x − 1)² 展开。常数项的符号也会变吗？']],
+  hint:'平方展开后，先对齐一次项，再比较常数项。',
+  insight:'两式分别是 (x + 1)² + 1 和 (x − 1)² + 1。平移方向相反，余数都是 1，且 du = dx。',
+  results:[['arctan(x + 1)',null],['arctan(x − 1)','求导后分母的一次项为 −2x。它对应的是哪一行？'],['½ arctan(x + 1)','平移以后，内层 x + 1 的导数是多少？分母里的一次项系数 2 会乘到外面吗？']],
+  transfer:['把分母最后的 2 改成 1，还会得到反正切吗？','分母变成 (x + 1)²。平移后积分是 ∫ u⁻² du，原函数为 −1/(x + 1) + C，区间需避开 −1。'],
+  check:'[arctan(x + 1)]′ = 1/[1 + (x + 1)²] = 1/(x² + 2x + 2)。'
+ },
+ {
+  path:'frac log',expr:'1 / [x(x + 1)]',
+  prompt:'分母同为 x(x + 1)。拆成两个分式时，哪种组合能还原各自的分子？',
+  choices:['A − B','A + B','B − A'],
+  context:'A = 1/x，B = 1/(x + 1)',
+  rows:[['分子为 1',0,'通分后先看 x 项能否抵消，再看常数项的符号。'],['分子为 2x + 1',1,'两个分式通分后，分子分别是 x + 1 和 x。怎样保留两个 x？']],
+  hint:'通分检验。先看分子中 x 的系数，再看常数项。',
+  insight:'同分母下，(x + 1) − x = 1，(x + 1) + x = 2x + 1。分子是常数时必须消去 x 项。',
+  results:[['ln|x| − ln|x + 1|',null],['ln|x| + ln|x + 1|','求导通分后分子是 2x + 1。哪一行需要保留一次项？'],['ln|x + 1| − ln|x|','求导通分后分子是 x − (x + 1)。检查相减的顺序。']],
+  transfer:['换成 1/[x(x + 2)]，两个分式直接相减还行吗？','1/x − 1/(x + 2) 通分后的分子是 2，还要乘 ½。区间需避开 0 和 −2。'],
+  check:'在避开 0 和 −1 的任一区间，求导得 1/x − 1/(x + 1) = 1/[x(x + 1)]。各区间的常数可以不同。'
+ },
+ {
+  path:'parts exp',expr:'x eˣ',
+  prompt:'先猜一个乘积，再求导。与本题的被积函数相比，导数多出了哪一项？',
+  choices:['eˣ','½x² eˣ','没有多出项'],
+  rows:[['猜 x eˣ',0,'乘积求导分两项，其中 x 求导的那一项是什么？'],['猜 ½x² eˣ',1,'½x² 求导得到 x。另一个因子求导时，½x² 会变吗？']],
+  hint:'一个因子求导时，另一个因子原样保留。把两项都写出来。',
+  insight:'猜 x eˣ 只多出 eˣ，容易减掉。猜 ½x² eˣ 却多出 ½x² eˣ，次数升高。分部积分时让 x 求导更省事。',
+  results:[['(x − 1)eˣ',null],['(x + 1)eˣ','求导后得到 (x + 2)eˣ。修正项与多出来的那一项同号了。'],['(x − ½)eˣ','求导后还多出 ½eˣ。需要抵消的是一整项还是一半？']],
+  transfer:['若换成 x exp(x²)，还会优先用分部积分吗？','令 u = x²，x dx 正好换成 ½ du。直接换元就能消掉乘积里的 x。'],
+  check:'[(x − 1)eˣ]′ = eˣ + (x − 1)eˣ = x eˣ。'
+ }
  ]
  const ties='deriv-slope deriv-mean deriv-product deriv-chain deriv-primitive mean-constant primitive-constant primitive-integral constant-integral primitive-linear linear-split linear-power primitive-power power-integral power-log product-parts parts-integral chain-sub sub-integral sub-exp sub-trig sub-log integral-log log-abs log-frac integral-atan atan-complete atan-split split-frac integral-check check-atan check-log'.split(' ').map(e=>e.split('-'))
  const qpos=[[.61,.408],[.467,.608],[.118,.58],[.861,.496],[.33,.244],[.808,.137],[.38,.735],[.56,.862],[.874,.68],[.626,.207]]
  const applications=[]
- const questions=drills.map(([path,expr,hint,moves,results,why,check],i)=>{
+ const questions=drills.map(({path,expr,hint,results,insight,check},i)=>{
   const id='q'+i,[x,y]=qpos[i],eq='∫ '+expr+' dx',title='例 '+(i+1)+' · '+['2x/(1+x²)','1/(1+x²)','多项式','x exp(x²)','x cos x','cos(3x)','x²/(1+x²)','二次分母','双因子','x eˣ'][i]
   const desc='求下列不定积分。先试着写下你准备怎么入手。'
   nodes[id]={id,title,x,y,r:5,g:4,type:'问题',eq,desc,m:[3,1,1,2,3,2,1,1,2,3][i],q:i}
   const ids=path.split(' ')
   for(const k of ids)applications.push([id,k])
-  return [ids[0],desc,eq,hint,null,why+'\n\n'+results[0]+' + C\n\n'+check]
+  return [ids[0],desc,eq,hint,null,insight+'\n\n'+results[0][0]+' + C\n\n'+check]
  })
  const visibleApp=new Set([...applications.flat(),'integral'])
  return {nodes,questions,book,proofs,ties,applications,visibleApp,drills,
@@ -107,15 +178,16 @@ function calculusTopic(){
   remark:'从求导倒推一下，令 u = 1 + x²，就有 du = 2x dx。于是 ∫ 2x/(1 + x²) dx = ln(1 + x²) + C。'}
 }
 
-let curveIndex=0, shiftC=0
+let curveIndex=0, shiftC=0, curveAnswer=false
 function curveView(){
  const toggles=['2x','1'].map((label,i)=>btn('curve',label,'',i===curveIndex?'selected':'',
   'aria-pressed="'+(i===curveIndex)+'" data-i="'+i+'"')).join('')
  return '<div class="split compare"><span>换个分子</span><div class="row">'+toggles+'</div></div>'+
-  '<div class="graphic plot"><div class="equation"><span class="int">∫</span><span class="ratio"><i>'+(curveIndex?'1':'2x')+'</i><i>1 + x²</i></span> dx &nbsp;=&nbsp; <span class="mint">'+(curveIndex?'arctan x':'ln(1 + x²)')+' + C</span></div>'+
+  '<div class="graphic plot"><div class="equation"><span class="int">∫</span><span class="ratio"><i>'+(curveIndex?'1':'2x')+'</i><i>1 + x²</i></span> dx &nbsp;=&nbsp; '+
+  (curveAnswer?'<span class="mint">'+(curveIndex?'arctan x':'ln(1 + x²)')+' + C</span>':btn('showCurveAnswer','查看原函数','','text'))+'</div>'+
   '<svg id="curvePlot" role="img" aria-label="原函数随积分常数上下平移，横坐标为 1 处的切线斜率保持不变" viewBox="0 0 320 185"></svg>'+
   '<div class="slider"><label for="curveC">C = <b id="cValue"></b></label><input id="curveC" type="range" min="-1.5" max="1.5" step=".1" value="'+shiftC+'" aria-label="积分常数 C">'+btn('zeroC','归零','','text')+'</div></div>'+
-  '<p class="copy" id="curveCaption">'+(curveIndex?'分子变成了 1，原函数从对数换成了反正切。':'分子 2x 恰好是分母 1 + x² 的导数。')+'拖动 C，看 x = 1 处的切线如何平移。</p>'
+  '<p class="copy" id="curveCaption">'+(curveAnswer?(curveIndex?'分子为 1，整个分式是反正切的导数。':'分子 2x 恰好是分母 1 + x² 的导数。'):'只换分子，曲线的斜率会怎样变？')+'拖动 C，看 x = 1 处的切线如何平移。</p>'
 }
 function bindCurve(){
  const slider=$('#curveC')
@@ -146,51 +218,100 @@ function bindCurve(){
  plot()
 }
 
-let routeVisible=false,phase=0,miss=-1,wrongSteps=0,orders=[]
+let routeVisible=false,drill
+function shuffledOrder(){
+ const order=[0,1,2]
+ for(let i=2;i>0;i--){const k=Math.floor(Math.random()*(i+1));[order[i],order[k]]=[order[k],order[i]]}
+ return order
+}
 function resetDrill(){
- routeVisible=false;phase=0;miss=-1;wrongSteps=0
- orders=[0,1].map(()=>{
-  const order=[0,1,2]
-  for(let i=2;i>0;i--){const k=Math.floor(Math.random()*(i+1));[order[i],order[k]]=[order[k],order[i]]}
-  return order
- })
+ routeVisible=false
+ drill={stage:'think',thought:'',predictions:[null,null],errors:[],choices:shuffledOrder(),order:shuffledOrder(),miss:-1,wrongSteps:0}
+}
+function comparison(d){
+ return '<form id="predictions"><h3>分别判断两种情况</h3><p class="copy">'+d.prompt+'</p>'+
+  (d.context?'<p class="math">'+d.context+'</p>':'')+
+  d.rows.map(([label,,feedback],i)=>
+   '<fieldset><legend>'+label+'</legend><div class="outcomes">'+
+    drill.choices.map(k=>'<label><input type="radio" name="row'+i+'" value="'+k+'" required '+
+     (drill.predictions[i]===k?'checked':'')+'><span>'+d.choices[k]+'</span></label>').join('')+
+   '</div>'+(drill.errors[i]?'<p class="note warn" role="status">'+feedback+'</p>':'')+'</fieldset>'
+  ).join('')+'<button type="submit" class="primary wide">核对两行判断</button></form>'
 }
 function drillPanel(){
- const [,expr,hint,moves,results,why,check]=topic.drills[qno]
- const done=phase===2
+ const d=topic.drills[qno],{stage,thought,miss}=drill
+ const done=stage==='done'
  const right=questions.filter((_,i)=>model.attempts[myKey(i)]?.ok).length
  const head=panelHead(chip('练习')+'已答对 '+right+' / '+questions.length)
  let body='<div class="split mt"><span class="note">第 '+(qno+1)+' / '+questions.length+' 题</span>'+btn('pickQ','选题','layers','text')+'</div>'+
-  '<div class="box equation problem"><span class="int">∫</span> '+expr+' dx</div>'
- if(!done){
-  const options=phase?results:moves
-  body+='<h3 class="split">'+(phase?'哪个原函数族是对的？':'你会怎么起手？')+'<span class="note">'+(phase+1)+' / 2</span></h3>'
-  if(phase)body+='<p class="note mint mt">'+moves[0]+'</p>'
-  body+='<div class="answers">'+orders[phase].map((k,j)=>btn('pickStep','<small>'+'ABC'[j]+'</small><span>'+options[k]+(phase?' + C':'')+'</span>','','option'+(miss===k?' missed':''),'data-i="'+k+'"')).join('')+'</div>'
-  if(miss>=0)body+='<p class="copy warn" role="status">'+(phase?'对这个选项求导，再对照原式的系数和符号。':hint)+'</p>'
-  else if(hintOpen)body+='<p class="copy">'+(phase?why:hint)+'</p>'
-  body+='<div class="split">'+btn('hint',hintOpen?'收起提示':'给点提示','bulb','text')+btn('solution','参考解答','book','text')+'</div>'
+  '<div class="box equation problem"><span class="int">∫</span> '+d.expr+' dx</div>'
+ if(stage==='think'){
+  body+='<div class="stack"><h3><label for="firstIdea">你打算先做什么？依据是什么？</label></h3>'+
+   '<textarea class="field" id="firstIdea" rows="2" maxlength="350" placeholder="可以只写一步，也可以在心里想。">'+esc(thought)+'</textarea>'+
+   '<p class="note">选填，仅供本次回看，不计分。</p>'+btn('compareSteps','展开对比','','primary wide')+'</div>'
+ }else if(stage==='compare'){
+  body+=comparison(d)
+ }else if(stage==='result'){
+  body+='<p class="note mint">两行都判断对了</p><h3>回到原题，选出原函数族。</h3>'+
+   '<div class="answers">'+drill.order.map((k,j)=>btn('pickStep','<small>'+'ABC'[j]+'</small><span>'+d.results[k][0]+' + C</span>','','option'+(miss===k?' missed':''),'data-i="'+k+'"')).join('')+'</div>'
+  if(miss>=0)body+='<p class="copy warn" role="status">'+d.results[miss][1]+'</p>'
  }else{
-  body+='<div class="box stack"><strong class="mint">答对了</strong><div class="math">'+results[0]+' + C</div><p class="copy">'+why+'</p><div><span class="label">求导验算</span><p class="copy">'+check+'</p></div></div>'
-  body+='<div class="mt">'+leanEntry(myKey('q'+qno))+'</div>'
+  body+='<div class="box stack"><strong class="mint">答对了</strong><div class="math">'+d.results[0][0]+' + C</div>'+
+   (thought.trim()?'<div><span class="label">你最初的想法</span><p class="copy">'+esc(thought)+'</p></div>':'')+
+   '<div><span class="label">两种情况差在哪？</span><p class="copy">'+d.insight+'</p></div>'+
+   '<div><span class="label">求导验算</span><p class="copy">'+d.check+'</p></div></div>'+
+   '<div class="mt followup"><span class="label">换个条件</span><p class="copy">'+d.transfer[0]+'</p>'+
+   '<details><summary class="text">核对思路</summary><p class="copy">'+d.transfer[1]+'</p></details></div>'+
+   '<div class="mt">'+leanEntry(myKey('q'+qno))+'</div>'
   if(qno<2)body+='<div class="mt">'+btn('question','只换分子，再试一次','pen','text','data-i="'+(1-qno)+'"')+'</div>'
  }
+ if(!done){
+  body+='<div class="split mt">'+btn('hint',hintOpen?'收起提示':stage==='result'?'回看对比':'给点提示','bulb','text')+btn('solution','参考解答','book','text')+'</div>'
+  if(hintOpen)body+='<p class="copy" role="status">'+(stage==='result'?d.insight:d.hint)+'</p>'
+ }
  if(routeVisible){
-  const ids=topic.drills[qno][0].split(' ').filter(k=>visible(all[k]))
+  const ids=d.path.split(' ').filter(k=>visible(all[k]))
   body+='<div class="mt related">'+ids.map(tag).join('')+'</div>'
  }else body+='<div class="mt">'+btn('revealRoute','在星图上显示解题线索','line','text')+'</div>'
  const last=qno===questions.length-1
  return head+sect(body,(done?btn('retry','再做一次'):btn('prevQ','上一题','','secondary',qno===0?'disabled':''))+btn('nextQ',last?'回到第一题':'下一题','','primary'))
 }
-function pickStep(k){
- if(phase>=2)return
- if(k!==0){miss=k;wrongSteps++}
- else{miss=-1;phase++;hintOpen=false}
- if(phase===2){
-  routeVisible=true
-  const id=myKey(qno),old=model.attempts[id]
-  write('attempts',id,{ok:true,count:(old?.count||0)+1,wrongSteps})
-  unlock('q'+qno)
+function bindDrill(){
+ const field=$('#firstIdea'),form=$('#predictions')
+ if(field)field.oninput=()=>{drill.thought=field.value}
+ if(!form)return
+ form.onchange=e=>{
+  const i=Number(e.target.name.slice(3))
+  drill.predictions[i]=Number(e.target.value)
+  drill.errors[i]=false
+  e.target.closest('fieldset').querySelector('.warn')?.remove()
  }
+ form.onsubmit=e=>{e.preventDefault();checkPredictions()}
+}
+function advanceDrill(stage){
+ drill.stage=stage;hintOpen=false;render()
+ const heading=$('#panel h3, #panel strong')
+ if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+}
+function checkPredictions(){
+ if(drill.stage!=='compare'||drill.predictions.includes(null))return
+ drill.errors=topic.drills[qno].rows.map((row,i)=>drill.predictions[i]!==row[1])
+ if(!drill.errors.some(Boolean))return advanceDrill('result')
+ drill.wrongSteps++
  scrollKeep(render)
+ $('#predictions .warn')?.closest('fieldset').scrollIntoView({block:'nearest'})
+}
+function pickStep(k){
+ if(drill.stage!=='result')return
+ if(k!==0){
+  drill.miss=k;drill.wrongSteps++
+  scrollKeep(render)
+  $('#panel .warn')?.scrollIntoView({block:'nearest'})
+  return
+ }
+ routeVisible=true
+ const id=myKey(qno),old=model.attempts[id]
+ write('attempts',id,{ok:true,count:(old?.count||0)+1,wrongSteps:drill.wrongSteps})
+ unlock('q'+qno)
+ advanceDrill('done')
 }

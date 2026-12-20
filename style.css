@@ -152,3 +152,18 @@ dialog.glass:has(#leanBox){width:min(780px,96vw);overflow-wrap:anywhere}
 #leanResult button{padding:0;font-size:13px}
 #leanPreview pre{overflow:auto;max-height:25dvh;tab-size:2;font-size:14px}
 #leanBox #leanPreview pre{white-space:pre}
+
+/* Predict the effect of one change before choosing an antiderivative. */
+#firstIdea.field{min-height:72px}
+#predictions h3,#predictions .copy{margin-bottom:8px}
+#predictions fieldset{border:0;padding:0;min-width:0;margin:14px 0}
+#predictions legend{padding:0;margin-bottom:7px;font-size:15px}
+.outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.outcomes label{cursor:pointer;position:relative}
+.outcomes input{position:absolute;opacity:0}
+.outcomes span{display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;font-size:14px;min-height:42px}
+.outcomes input:focus-visible+span{outline:2px solid var(--mint);outline-offset:2px}
+.outcomes label:hover span,.outcomes input:checked+span{border-color:var(--mint)}
+.outcomes input:checked+span{background:var(--mint);color:var(--paper,#062a2a);font-weight:bold}
+#predictions .warn{margin-top:6px}
+.followup summary{cursor:pointer;width:fit-content}
